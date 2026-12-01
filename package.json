@@ -11,10 +11,12 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "seed:sanity": "node scripts/seed-sanity.mjs"
   },
   "overrides": {
-    "rolldown": "1.2.1"
+    "rolldown": "1.2.1",
+    "smol-toml": "^1.8.1"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",
