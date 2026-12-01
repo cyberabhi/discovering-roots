@@ -25,7 +25,7 @@ const API_VERSION = "2025-02-19";
 const PAGE_LIST_QUERY = `*[_type == "visualPage"] | order(_updatedAt desc){
   _id, _rev, title, "slug": slug.current, publicationStatus, _updatedAt
 }`;
-const MEDIA_QUERY = `*[_type == "documentaryMedia" && publicationStatus in ["draft", "published"] && consentStatus in ["granted", "notApplicable"] && kind in ["image", "video"] && defined(select(kind == "image" => image.asset, kind == "video" => coalesce(file.asset, externalUrl)))] | order(_id match "drafts.*" asc){
+const MEDIA_QUERY = `*[_type == "documentaryMedia" && publicationStatus in ["draft", "published"] && consentStatus in ["granted", "notApplicable"] && kind in ["image", "video"] && defined(select(kind == "image" => image.asset, kind == "video" => coalesce(file.asset, externalUrl)))] | order((_id match "drafts.*") asc){
   _id, title, kind, alt, caption, credit, externalUrl, publicationStatus,
   "imageAssetId": image.asset._ref,
   "imageUrl": image.asset->url,
@@ -35,13 +35,13 @@ const MEDIA_QUERY = `*[_type == "documentaryMedia" && publicationStatus in ["dra
   "imageCredit": image.credit,
   "posterUrl": poster.asset->url
 }`;
-const ARTISANS_QUERY = `*[_type == "artisanProfile" && publicationStatus in ["draft", "published"] && consentStatus == "granted"] | order(_id match "drafts.*" asc){
+const ARTISANS_QUERY = `*[_type == "artisanProfile" && publicationStatus in ["draft", "published"] && consentStatus == "granted"] | order((_id match "drafts.*") asc){
   _id, displayName, role, biography, quote, quoteConsent, publicationStatus,
   "portraitUrl": portrait.asset->url,
   "portraitAlt": portrait.alt,
   "portraitCredit": portrait.credit
 }`;
-const SHAWLS_QUERY = `*[_type == "shawl" && publicationStatus in ["draft", "published"]] | order(_id match "drafts.*" asc){
+const SHAWLS_QUERY = `*[_type == "shawl" && publicationStatus in ["draft", "published"]] | order((_id match "drafts.*") asc){
   _id, title, description, materials, dimensions, provenance, provenanceVerified, publicationStatus,
   "imageUrl": mainImage.asset->url,
   "imageAlt": mainImage.alt,

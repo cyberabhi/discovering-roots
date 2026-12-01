@@ -52,7 +52,7 @@ export const studioConfig = defineConfig({
     definePlugin({
       name: "discovering-roots-visual-page-editor",
       tools: [visualPageTool],
-    }),
+    })(),
     structureTool({ structure: studioStructure }),
     presentationTool({
       title: "Preview and Draft Review",

@@ -53,6 +53,9 @@ interface HeroProps {
 
 interface TextImageProps {
   heading: string;
+  headingSize: "small" | "medium" | "large";
+  headingWeight: "normal" | "medium" | "semibold";
+  headingStyle: "normal" | "italic";
   body: string;
   imageId: string;
   imageAlt: string;
@@ -239,6 +242,32 @@ export function createVisualPageConfig(
         label: "Text and image",
         fields: {
           heading: { type: "text", label: "Section heading" },
+          headingSize: {
+            type: "select",
+            label: "Heading font size",
+            options: [
+              { label: "Small", value: "small" },
+              { label: "Medium", value: "medium" },
+              { label: "Large", value: "large" },
+            ],
+          },
+          headingWeight: {
+            type: "select",
+            label: "Heading font weight",
+            options: [
+              { label: "Normal", value: "normal" },
+              { label: "Medium", value: "medium" },
+              { label: "Semibold", value: "semibold" },
+            ],
+          },
+          headingStyle: {
+            type: "select",
+            label: "Heading font style",
+            options: [
+              { label: "Normal", value: "normal" },
+              { label: "Italic", value: "italic" },
+            ],
+          },
           body: { type: "textarea", label: "Section text" },
           imageId: imageField,
           imageAlt: { type: "text", label: "Image alternative text" },
@@ -254,6 +283,9 @@ export function createVisualPageConfig(
         },
         defaultProps: {
           heading: "A story shaped by hand",
+          headingSize: "medium",
+          headingWeight: "normal",
+          headingStyle: "normal",
           body: "Add verified documentary text for this section.",
           imageId: "",
           imageAlt: "Documentary image",
@@ -263,6 +295,16 @@ export function createVisualPageConfig(
         render: (props: PropsWithMetadata<TextImageProps>) => {
           const image = getAsset(getMetadata(props.metadata), props.imageId);
           const imageFirst = props.imageSide === "left";
+          const headingSizeClass = {
+            small: "text-3xl md:text-4xl",
+            medium: "text-4xl md:text-5xl",
+            large: "text-5xl md:text-6xl",
+          }[props.headingSize];
+          const headingWeightClass = {
+            normal: "font-normal",
+            medium: "font-medium",
+            semibold: "font-semibold",
+          }[props.headingWeight];
           return (
             <section className="border-t border-border">
               <div
@@ -277,7 +319,11 @@ export function createVisualPageConfig(
                   )}
                 </figure>
                 <div className="md:col-span-5 md:pt-8">
-                  <h2 className="text-4xl leading-tight md:text-5xl">{props.heading}</h2>
+                  <h2
+                    className={`leading-tight ${headingSizeClass} ${headingWeightClass} ${props.headingStyle === "italic" ? "italic" : "not-italic"}`}
+                  >
+                    {props.heading}
+                  </h2>
                   <p className="mt-6 whitespace-pre-line leading-relaxed text-muted-foreground">
                     {props.body}
                   </p>

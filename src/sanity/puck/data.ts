@@ -49,6 +49,9 @@ const propsByType = {
       imageAlt: shortText,
       caption: shortText,
       imageSide: z.enum(["left", "right"]),
+      headingSize: z.enum(["small", "medium", "large"]).optional(),
+      headingWeight: z.enum(["normal", "medium", "semibold"]).optional(),
+      headingStyle: z.enum(["normal", "italic"]).optional(),
     })
     .strict(),
   EditorialGallery: z
@@ -176,6 +179,19 @@ export function validateVisualPageData(input: unknown): VisualPageValidation {
     success: true,
     data: {
       ...result.data,
+      content: result.data.content.map((block) =>
+        block.type === "TextImage"
+          ? {
+              ...block,
+              props: {
+                ...block.props,
+                headingSize: block.props.headingSize ?? "medium",
+                headingWeight: block.props.headingWeight ?? "normal",
+                headingStyle: block.props.headingStyle ?? "normal",
+              },
+            }
+          : block,
+      ),
       root: {
         ...result.data.root,
         props: { ...result.data.root.props, title: result.data.root.props.title ?? "" },
