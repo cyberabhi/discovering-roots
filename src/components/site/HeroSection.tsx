@@ -1,6 +1,6 @@
 import landscape from "@/assets/changthang-landscape.jpg";
 import type { ShawlView, SiteSettingsView } from "@/lib/sanity/types";
-import { MediaSlot } from "./MediaSlot";
+import { ShawlStorySequence } from "./ShawlStorySequence";
 
 interface HeroSectionProps {
   hero: SiteSettingsView["hero"];
@@ -63,22 +63,7 @@ export function HeroSection({
                 "Its embroidery depicts landscape, goats, people, hand processes and the loom. We follow that thread, chapter by chapter, through the hands that make it."}
             </p>
           </div>
-          <figure className="md:col-span-8">
-            <MediaSlot
-              kind="shawl"
-              src={shawl?.mainImage?.src}
-              label="Full shawl photograph (supplied reference)"
-              alt={
-                shawl?.mainImage?.alt ??
-                "Placeholder for the full embroidered Pashmina shawl laid flat"
-              }
-              className="aspect-[4/5] w-full md:aspect-[16/11]"
-            />
-            <figcaption className="mt-3 eyebrow">
-              {shawl?.mainImage?.caption ??
-                "Plate I — The complete shawl. Real photograph to be placed here."}
-            </figcaption>
-          </figure>
+          <ShawlStorySequence shawl={shawl} />
         </div>
       )}
     </section>
