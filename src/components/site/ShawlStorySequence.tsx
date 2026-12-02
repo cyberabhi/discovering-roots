@@ -1,14 +1,9 @@
 import { useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
-import type { ShawlView } from "@/lib/sanity/types";
+import type { ShawlView, SiteSettingsView, StorySlideView } from "@/lib/sanity/types";
 import { cn } from "@/lib/utils";
 
-export interface StorySlide {
-  src: string;
-  label: string;
-  caption: string;
-  alt: string;
-}
+export type StorySlide = StorySlideView;
 
 const DEFAULT_SLIDES: StorySlide[] = [
   {
@@ -59,24 +54,28 @@ const SLIDE_DURATION_MS = 4000;
 
 interface ShawlStorySequenceProps {
   shawl: ShawlView | null;
+  slides?: StorySlideView[] | undefined;
 }
 
 /**
  * Sequential fade-in / fade-out story viewer showcasing each embroidered
  * element on the shawl in process order, ending with the uncropped full shawl.
  */
-export function ShawlStorySequence({ shawl }: ShawlStorySequenceProps) {
-  const slides = DEFAULT_SLIDES.map((slide, idx) => {
-    if (idx === DEFAULT_SLIDES.length - 1 && shawl?.mainImage?.src) {
-      return {
-        ...slide,
-        src: shawl.mainImage.src,
-        alt: shawl.mainImage.alt || slide.alt,
-        caption: shawl.mainImage.caption || slide.caption,
-      };
-    }
-    return slide;
-  });
+export function ShawlStorySequence({ shawl, slides: cmsSlides }: ShawlStorySequenceProps) {
+  const slides =
+    cmsSlides && cmsSlides.length > 0
+      ? cmsSlides
+      : DEFAULT_SLIDES.map((slide, idx) => {
+          if (idx === DEFAULT_SLIDES.length - 1 && shawl?.mainImage?.src) {
+            return {
+              ...slide,
+              src: shawl.mainImage.src,
+              alt: shawl.mainImage.alt || slide.alt,
+              caption: shawl.mainImage.caption || slide.caption,
+            };
+          }
+          return slide;
+        });
 
   const [active, setActive] = useState(0);
   const [playing, setPlaying] = useState(true);

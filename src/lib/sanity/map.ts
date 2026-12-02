@@ -196,6 +196,23 @@ export function mapSettings(raw: CmsSettings | null | undefined, urlFor: UrlFor)
       eyebrow: s(raw.storySection?.eyebrow) ?? d.storySection.eyebrow,
       heading: s(raw.storySection?.heading) ?? d.storySection.heading,
       body: s(raw.storySection?.body) ?? d.storySection.body,
+      slides: (raw.storySection?.slides ?? []).flatMap((slide, index) => {
+        const mapped = mapImage(
+          slide.image,
+          urlFor,
+          s(slide.caption) ?? `Shawl story slide ${index + 1}`,
+          1600,
+        );
+        if (!mapped?.src) return [];
+        return [
+          {
+            src: mapped.src,
+            alt: mapped.alt,
+            label: s(slide.label) ?? `${String(index + 1).padStart(2, "0")}`,
+            caption: s(slide.caption) ?? mapped.caption ?? "",
+          },
+        ];
+      }),
     },
     originSection: {
       eyebrow: s(raw.originSection?.eyebrow) ?? d.originSection.eyebrow,

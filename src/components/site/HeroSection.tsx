@@ -63,7 +63,7 @@ export function HeroSection({
                 "Its embroidery depicts landscape, goats, people, hand processes and the loom. We follow that thread, chapter by chapter, through the hands that make it."}
             </p>
           </div>
-          <ShawlStorySequence shawl={shawl} />
+          <ShawlStorySequence shawl={shawl} slides={storySection?.slides} />
         </div>
       )}
     </section>

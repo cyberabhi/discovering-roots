@@ -20,7 +20,7 @@ export const SETTINGS_QUERY = `*[_type == "siteSettings" && _id in ["siteSetting
   brandName, tagline,
   journeyCanvasBackground${IMAGE},
   hero{ eyebrow, title, titleEmphasis, intro, ctaLabel, image${IMAGE} },
-  storySection{ eyebrow, heading, body },
+  storySection{ eyebrow, heading, body, slides[]{ label, caption, image${IMAGE} } },
   originSection{ eyebrow, heading, paragraphOne, paragraphTwo },
   navigation[]{ label, href },
   preservationCta, footer, contact, socialLinks[]{ platform, url },

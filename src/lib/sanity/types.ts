@@ -67,6 +67,13 @@ export interface CmsSettings {
     eyebrow?: string | null;
     heading?: string | null;
     body?: string | null;
+    slides?:
+      | {
+          label?: string | null;
+          caption?: string | null;
+          image?: CmsImage | null;
+        }[]
+      | null;
   } | null;
   originSection?: {
     eyebrow?: string | null;
@@ -119,6 +126,13 @@ export interface ViewImage {
   credit?: string | undefined;
 }
 
+export interface StorySlideView {
+  src: string;
+  label: string;
+  caption: string;
+  alt: string;
+}
+
 export interface SiteSettingsView {
   brandName: string;
   tagline: string;
@@ -135,6 +149,7 @@ export interface SiteSettingsView {
     eyebrow: string;
     heading: string;
     body: string;
+    slides?: StorySlideView[] | undefined;
   };
   originSection: {
     eyebrow: string;

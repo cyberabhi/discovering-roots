@@ -427,6 +427,45 @@ export const siteSettingsSchema = defineType({
           initialValue:
             "Its embroidery depicts landscape, goats, people, hand processes and the loom. We follow that thread, chapter by chapter, through the hands that make it.",
         }),
+        defineField({
+          name: "slides",
+          title: "Story animation slides",
+          type: "array",
+          description:
+            "Ordered close-up photos and the full shawl shown in the fade-in/fade-out story sequence. Leave empty to use the built-in default sequence.",
+          of: [
+            defineArrayMember({
+              type: "object",
+              name: "storySlide",
+              title: "Story slide",
+              fields: [
+                defineField({
+                  name: "image",
+                  title: "Slide image",
+                  type: "documentaryImage",
+                  validation: (Rule) => Rule.required(),
+                }),
+                defineField({
+                  name: "label",
+                  title: "Step label",
+                  type: "string",
+                  description: "Short label shown above the caption (e.g. 01 · Ladakh Highlands).",
+                  validation: (Rule) => Rule.required(),
+                }),
+                defineField({
+                  name: "caption",
+                  title: "Slide caption",
+                  type: "text",
+                  rows: 2,
+                  validation: (Rule) => Rule.required(),
+                }),
+              ],
+              preview: {
+                select: { title: "label", subtitle: "caption", media: "image" },
+              },
+            }),
+          ],
+        }),
       ],
     }),
     defineField({
