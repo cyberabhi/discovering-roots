@@ -2,6 +2,7 @@
 import { chapters as demoChapters, type Chapter } from "@/data/chapters";
 import { demoSettings, PLACEHOLDER_CONTACT } from "@/data/demo-content";
 import type {
+  ArtisanView,
   CmsArtisan,
   CmsChapter,
   CmsImage,
@@ -86,6 +87,18 @@ export function mapArtisanPortrait(
   };
 }
 
+export function mapArtisans(
+  rawArtisans: (CmsArtisan | null)[] | null | undefined,
+  urlFor: UrlFor,
+  preview = false,
+): ArtisanView[] {
+  return (rawArtisans ?? []).flatMap((a) => {
+    const mapped = mapArtisanPortrait(a, urlFor, preview);
+    if (!mapped || !a?._id) return [];
+    return [{ id: a._id, ...mapped }];
+  });
+}
+
 const isFileVideo = (url: string) => /\.(mp4|webm|mov|m4v)(\?|$)/i.test(url);
 
 export function mapChapter(c: CmsChapter, urlFor: UrlFor, preview = false): Chapter | null {
@@ -95,6 +108,7 @@ export function mapChapter(c: CmsChapter, urlFor: UrlFor, preview = false): Chap
     return null;
   const fallback = demoChapters[n - 1]!;
   const hero = mapImage(c.heroImage, urlFor, `${c.title} — documentary image`);
+  const secondary = mapImage(c.secondaryImage, urlFor, `${c.title} — second process image`);
   const video = c.documentaryVideo;
   const videoUrl = safeMediaUrl(video?.fileUrl) ?? safeMediaUrl(video?.externalUrl);
   const media: Chapter["media"] = videoUrl
@@ -136,6 +150,7 @@ export function mapChapter(c: CmsChapter, urlFor: UrlFor, preview = false): Chap
       hero?.caption ??
       (preview ? "Documentary caption not provided in this draft." : fallback.caption),
     media,
+    ...(secondary?.src ? { secondaryMedia: secondary } : {}),
     portrait,
     audio: audioUrl
       ? { src: audioUrl, label: s(c.audio?.caption) ?? "Field recording" }

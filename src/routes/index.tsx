@@ -105,7 +105,11 @@ function Index() {
             </section>
           )
         )}
-        <ArtisansSection chapters={content.chapters} previewMode={content.preview} />
+        <ArtisansSection
+          chapters={content.chapters}
+          artisans={content.artisans}
+          previewMode={content.preview}
+        />
         <ShawlDetailGallery shawl={content.shawl} />
         <PreservationSection cta={content.settings.cta} />
       </main>

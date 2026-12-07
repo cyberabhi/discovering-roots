@@ -241,6 +241,14 @@ export const journeyChapterSchema = defineType({
       group: "media",
     }),
     defineField({
+      name: "secondaryImage",
+      title: "Second process image (for combined steps)",
+      type: "documentaryImage",
+      group: "media",
+      description:
+        "Optional second image for steps combining two processes (e.g. Journey & Gathering, Sorting & Dehairing, Carding & Combing, Hand Spinning & Doubling, Starching & Warping). When both images are uploaded, the chapter displays a 2-image carousel.",
+    }),
+    defineField({
       name: "documentaryVideo",
       title: "Documentary video",
       type: "mediaEmbed",

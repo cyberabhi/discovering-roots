@@ -1,5 +1,5 @@
 import { chapters, type Chapter } from "@/data/chapters";
-import type { ShawlView, SiteSettingsView } from "@/lib/sanity/types";
+import type { ArtisanView, ShawlView, SiteSettingsView } from "@/lib/sanity/types";
 import { MediaSlot } from "./MediaSlot";
 
 export function OriginSection({
@@ -33,16 +33,50 @@ export function OriginSection({
 
 export function ArtisansSection({
   chapters: contentChapters,
+  artisans: cmsArtisans = [],
   previewMode = false,
 }: {
   chapters: Chapter[];
+  artisans?: ArtisanView[] | undefined;
   previewMode?: boolean;
 }) {
-  const people = contentChapters.some((chapter) => chapter.portrait)
-    ? contentChapters.filter((chapter) => chapter.portrait)
-    : previewMode
-      ? []
-      : chapters.filter((chapter) => chapter.portrait);
+  const chapterCards = contentChapters
+    .filter((chapter) => chapter.portrait)
+    .map((c) => ({
+      key: c.id,
+      src: c.portrait!.src,
+      alt: c.portrait!.alt,
+      eyebrow: `Ch. ${String(c.number).padStart(2, "0")} · ${c.kicker}`,
+      role: c.portrait!.role,
+    }));
+
+  const seenRoles = new Set(chapterCards.map((card) => card.role));
+  const standaloneCards = cmsArtisans
+    .filter((a) => !seenRoles.has(a.role))
+    .map((a) => ({
+      key: a.id,
+      src: a.src,
+      alt: a.alt,
+      eyebrow: "Artisan Story",
+      role: a.role,
+    }));
+
+  const cmsCards = [...chapterCards, ...standaloneCards];
+  const people =
+    cmsCards.length > 0
+      ? cmsCards
+      : previewMode
+        ? []
+        : chapters
+            .filter((chapter) => chapter.portrait)
+            .map((c) => ({
+              key: c.id,
+              src: c.portrait!.src,
+              alt: c.portrait!.alt,
+              eyebrow: `Ch. ${String(c.number).padStart(2, "0")} · ${c.kicker}`,
+              role: c.portrait!.role,
+            }));
+
   return (
     <section id="artisans" aria-labelledby="artisans-title" className="border-t border-border">
       <div className="mx-auto max-w-[1440px] px-5 py-20 md:px-10 md:py-28">
@@ -59,19 +93,17 @@ export function ArtisansSection({
           </p>
         )}
         <ul className="mt-14 grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-4">
-          {people.map((c) => (
-            <li key={c.id}>
+          {people.map((person) => (
+            <li key={person.key}>
               <MediaSlot
                 kind="portrait"
-                src={c.portrait!.src}
-                alt={c.portrait!.alt}
+                src={person.src}
+                alt={person.alt}
                 label="Portrait"
                 className="aspect-[3/4] w-full"
               />
-              <p className="mt-3 eyebrow">
-                Ch. {String(c.number).padStart(2, "0")} · {c.kicker}
-              </p>
-              <p className="mt-1 font-display text-xl">{c.portrait!.role}</p>
+              <p className="mt-3 eyebrow">{person.eyebrow}</p>
+              <p className="mt-1 font-display text-xl">{person.role}</p>
             </li>
           ))}
         </ul>

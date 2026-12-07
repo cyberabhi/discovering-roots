@@ -5,7 +5,7 @@ import { demoSettings } from "@/data/demo-content";
 import { createPreviewClient, createPublishedClient } from "./client";
 import { readSanityEnv, type SanityEnv } from "./env";
 import { imageUrl } from "./image";
-import { mapChapters, mapSettings, mapShawl } from "./map";
+import { mapArtisans, mapChapters, mapSettings, mapShawl } from "./map";
 import { PREVIEW_COOKIE, readCookie, verifyPreviewToken } from "./preview-token";
 import { HOMEPAGE_QUERY } from "./queries";
 import type { CmsHomepage, SiteContent } from "./types";
@@ -113,6 +113,7 @@ export async function loadSiteContent(options: LoadSiteContentOptions = {}): Pro
       if (!raw.settings) {
         notices.push("Website settings are missing; local demo settings fill the page framing.");
       }
+      const artisans = mapArtisans(raw.artisans, urlFor, true);
       return {
         source: "sanity",
         preview: true,
@@ -120,8 +121,11 @@ export async function loadSiteContent(options: LoadSiteContentOptions = {}): Pro
         chapters,
         settings: mapSettings(raw.settings, urlFor),
         shawl: mapShawl(raw.shawl, urlFor),
+        ...(artisans.length ? { artisans } : {}),
       };
     }
+
+    const artisans = mapArtisans(raw.artisans, urlFor, false);
 
     if (!chapters) {
       return {
@@ -131,6 +135,7 @@ export async function loadSiteContent(options: LoadSiteContentOptions = {}): Pro
         chapters: demoChapters,
         settings: mapSettings(raw.settings, urlFor),
         shawl: mapShawl(raw.shawl, urlFor),
+        ...(artisans.length ? { artisans } : {}),
       };
     }
 
@@ -141,6 +146,7 @@ export async function loadSiteContent(options: LoadSiteContentOptions = {}): Pro
       chapters,
       settings: mapSettings(raw.settings, urlFor),
       shawl: mapShawl(raw.shawl, urlFor),
+      ...(artisans.length ? { artisans } : {}),
     };
   } catch (error) {
     // Do not surface backend details or environment values to visitors.

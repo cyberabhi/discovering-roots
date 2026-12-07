@@ -42,6 +42,7 @@ export interface CmsChapter {
   intro?: string | null;
   body?: PortableTextBlock[] | null;
   heroImage?: CmsImage | null;
+  secondaryImage?: CmsImage | null;
   documentaryVideo?: CmsMediaEmbed | null;
   audio?: CmsMediaEmbed | null;
   toolsAndMaterials?: string[] | null;
@@ -116,6 +117,7 @@ export interface CmsHomepage {
   chapters: CmsChapter[] | null;
   settings: CmsSettings | null;
   shawl: CmsShawl | null;
+  artisans?: (CmsArtisan | null)[] | null;
 }
 
 /* ---------- View models consumed by the components ---------- */
@@ -184,6 +186,15 @@ export interface ShawlView {
   provenanceVerified: boolean;
 }
 
+export interface ArtisanView {
+  id: string;
+  src?: string | undefined;
+  alt: string;
+  role: string;
+  voice?: string | undefined;
+  credit?: string | undefined;
+}
+
 export type ContentSource = "sanity" | "demo";
 
 export interface SiteContent {
@@ -194,4 +205,5 @@ export interface SiteContent {
   chapters: Chapter[];
   settings: SiteSettingsView;
   shawl: ShawlView | null;
+  artisans?: ArtisanView[] | undefined;
 }

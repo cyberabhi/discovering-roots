@@ -6,6 +6,7 @@ export const CHAPTERS_QUERY = `*[_type == "journeyChapter" && defined(stepNumber
   _id, title, "slug": slug.current, stepNumber, phase, shortLabel, eyebrow, intro,
   body[]{ ..., _type == "accessibleImage" => { "url": asset->url } },
   heroImage${IMAGE},
+  secondaryImage${IMAGE},
   documentaryVideo${MEDIA},
   audio${MEDIA},
   toolsAndMaterials, locationLabel, artisanReviewStatus, publicationStatus,
@@ -31,8 +32,15 @@ export const FEATURED_SHAWL_QUERY = `*[_type == "shawl" && ($preview == true || 
   title, description, mainImage${IMAGE}, gallery[]${IMAGE}, materials, dimensions, provenance, provenanceVerified
 }`;
 
+export const ARTISANS_QUERY = `*[_type == "artisanProfile" && consentStatus == "granted" && ($preview == true || publicationStatus == "published")] | order(_createdAt asc){
+  _id, displayName, role, portrait${IMAGE},
+  "quote": select(quoteConsent == true => quote),
+  quoteConsent, consentStatus, publicationStatus, credit
+}`;
+
 export const HOMEPAGE_QUERY = `{
   "chapters": ${CHAPTERS_QUERY},
   "settings": ${SETTINGS_QUERY},
-  "shawl": ${FEATURED_SHAWL_QUERY}
+  "shawl": ${FEATURED_SHAWL_QUERY},
+  "artisans": ${ARTISANS_QUERY}
 }`;
