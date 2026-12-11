@@ -95,7 +95,17 @@ export function mapArtisans(
   return (rawArtisans ?? []).flatMap((a) => {
     const mapped = mapArtisanPortrait(a, urlFor, preview);
     if (!mapped || !a?._id) return [];
-    return [{ id: a._id, ...mapped }];
+    return [
+      {
+        id: a._id,
+        name: s(a.displayName),
+        craftRole: s(a.role),
+        location: s(a.location),
+        biography: s(a.biography),
+        personalStory: s(a.personalStory),
+        ...mapped,
+      },
+    ];
   });
 }
 

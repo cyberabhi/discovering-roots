@@ -11,7 +11,7 @@ export const CHAPTERS_QUERY = `*[_type == "journeyChapter" && defined(stepNumber
   audio${MEDIA},
   toolsAndMaterials, locationLabel, artisanReviewStatus, publicationStatus,
   "artisans": artisans[]->[_type == "artisanProfile" && consentStatus == "granted" && ($preview == true || publicationStatus == "published")]{
-    _id, displayName, role, portrait${IMAGE},
+    _id, displayName, role, location, biography, personalStory, portrait${IMAGE},
     "quote": select(quoteConsent == true => quote),
     quoteConsent, consentStatus, publicationStatus, credit
   }
@@ -33,7 +33,7 @@ export const FEATURED_SHAWL_QUERY = `*[_type == "shawl" && ($preview == true || 
 }`;
 
 export const ARTISANS_QUERY = `*[_type == "artisanProfile" && consentStatus == "granted" && ($preview == true || publicationStatus == "published")] | order(_createdAt asc){
-  _id, displayName, role, portrait${IMAGE},
+  _id, displayName, role, location, biography, personalStory, portrait${IMAGE},
   "quote": select(quoteConsent == true => quote),
   quoteConsent, consentStatus, publicationStatus, credit
 }`;

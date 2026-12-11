@@ -23,6 +23,9 @@ export interface CmsArtisan {
   _id: string;
   displayName?: string | null;
   role?: string | null;
+  location?: string | null;
+  biography?: string | null;
+  personalStory?: string | null;
   portrait?: CmsImage | null;
   quote?: string | null;
   quoteConsent?: boolean | null;
@@ -188,6 +191,11 @@ export interface ShawlView {
 
 export interface ArtisanView {
   id: string;
+  name?: string | undefined;
+  craftRole?: string | undefined;
+  location?: string | undefined;
+  biography?: string | undefined;
+  personalStory?: string | undefined;
   src?: string | undefined;
   alt: string;
   role: string;
