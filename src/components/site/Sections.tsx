@@ -132,6 +132,7 @@ export function ArtisansSection({
             });
 
   const trackRef = useRef<HTMLDivElement>(null);
+  const manualScrollUntilRef = useRef(0);
   const [playing, setPlaying] = useState(true);
   const [pausedByInteraction, setPausedByInteraction] = useState(false);
   const [activeArtisan, setActiveArtisan] = useState<ArtisanCardData | null>(null);
@@ -160,10 +161,12 @@ export function ArtisansSection({
     const tick = (now: number) => {
       const dt = Math.min(0.05, (now - lastTime) / 1000);
       lastTime = now;
-      el.scrollLeft += speedPxPerSec * dt;
-      const half = el.scrollWidth / 2;
-      if (half > 0 && el.scrollLeft >= half) {
-        el.scrollLeft -= half;
+      if (now >= manualScrollUntilRef.current) {
+        el.scrollLeft += speedPxPerSec * dt;
+        const half = el.scrollWidth / 2;
+        if (half > 0 && el.scrollLeft >= half) {
+          el.scrollLeft -= half;
+        }
       }
       rafId = window.requestAnimationFrame(tick);
     };
@@ -185,6 +188,15 @@ export function ArtisansSection({
     const el = trackRef.current;
     if (!el) return;
     const step = Math.max(280, Math.round(el.clientWidth * 0.65));
+    const half = el.scrollWidth / 2;
+    if (shouldLoop && half > 0) {
+      if (direction === -1 && el.scrollLeft < step) {
+        el.scrollLeft += half;
+      } else if (direction === 1 && el.scrollLeft + el.clientWidth + step >= el.scrollWidth) {
+        el.scrollLeft -= half;
+      }
+    }
+    manualScrollUntilRef.current = performance.now() + 700;
     el.scrollBy({ left: direction * step, behavior: "smooth" });
   };
 
