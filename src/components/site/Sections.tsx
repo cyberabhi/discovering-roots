@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { ChevronLeft, ChevronRight, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { ChevronLeft, ChevronRight, Pause, Play, X } from "lucide-react";
 import { chapters, type Chapter } from "@/data/chapters";
 import type { ArtisanView, ShawlView, SiteSettingsView } from "@/lib/sanity/types";
 import { cn } from "@/lib/utils";
@@ -47,8 +47,6 @@ interface ArtisanCardData {
   voice?: string | undefined;
   credit?: string | undefined;
 }
-
-const ARTISANS_PER_PAGE = 8;
 
 function splitNameAndRole(combined: string): { name: string; craftRole?: string } {
   const parts = combined.split(" — ");
@@ -133,25 +131,46 @@ export function ArtisansSection({
               };
             });
 
-  const specializations = Array.from(
-    new Set(people.map((p) => p.craftRole).filter((r): r is string => Boolean(r))),
-  );
-  const [selectedRole, setSelectedRole] = useState<string>("All");
-  const [page, setPage] = useState(0);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const [playing, setPlaying] = useState(true);
+  const [pausedByInteraction, setPausedByInteraction] = useState(false);
   const [activeArtisan, setActiveArtisan] = useState<ArtisanCardData | null>(null);
 
-  const filtered =
-    selectedRole === "All" ? people : people.filter((p) => p.craftRole === selectedRole);
-  const totalPages = Math.max(1, Math.ceil(filtered.length / ARTISANS_PER_PAGE));
-  const safePage = Math.min(page, totalPages - 1);
-  const visible = filtered.slice(
-    safePage * ARTISANS_PER_PAGE,
-    safePage * ARTISANS_PER_PAGE + ARTISANS_PER_PAGE,
-  );
+  const shouldLoop = people.length > 1;
+  const displayItems = shouldLoop ? [...people, ...people] : people;
 
   useEffect(() => {
-    setPage(0);
-  }, [selectedRole]);
+    if (
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      setPlaying(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!shouldLoop || !playing || pausedByInteraction || activeArtisan) return;
+    const el = trackRef.current;
+    if (!el) return;
+
+    let rafId = 0;
+    let lastTime = performance.now();
+    const speedPxPerSec = 42;
+
+    const tick = (now: number) => {
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+      el.scrollLeft += speedPxPerSec * dt;
+      const half = el.scrollWidth / 2;
+      if (half > 0 && el.scrollLeft >= half) {
+        el.scrollLeft -= half;
+      }
+      rafId = window.requestAnimationFrame(tick);
+    };
+
+    rafId = window.requestAnimationFrame(tick);
+    return () => window.cancelAnimationFrame(rafId);
+  }, [shouldLoop, playing, pausedByInteraction, activeArtisan]);
 
   useEffect(() => {
     if (!activeArtisan) return;
@@ -161,6 +180,13 @@ export function ArtisansSection({
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [activeArtisan]);
+
+  const scrollByCard = (direction: -1 | 1) => {
+    const el = trackRef.current;
+    if (!el) return;
+    const step = Math.max(280, Math.round(el.clientWidth * 0.65));
+    el.scrollBy({ left: direction * step, behavior: "smooth" });
+  };
 
   return (
     <section id="artisans" aria-labelledby="artisans-title" className="border-t border-border">
@@ -175,41 +201,37 @@ export function ArtisansSection({
               Names, portraits and stories appear only with each person's informed consent.
             </p>
           </div>
-          {people.length > 0 && (
-            <p className="eyebrow shrink-0 text-muted-foreground">
-              {filtered.length} {filtered.length === 1 ? "Artisan" : "Artisans"}
-            </p>
+
+          {people.length > 1 && (
+            <div className="flex shrink-0 items-center gap-2">
+              <button
+                type="button"
+                onClick={() => scrollByCard(-1)}
+                aria-label="Scroll artisans left"
+                className="border border-border p-2 text-muted-foreground transition-colors hover:border-foreground hover:text-foreground"
+              >
+                <ChevronLeft size={16} />
+              </button>
+              <button
+                type="button"
+                onClick={() => setPlaying((p) => !p)}
+                aria-label={playing ? "Pause artisan carousel" : "Play artisan carousel"}
+                className="inline-flex items-center gap-1.5 border border-border px-3 py-2 eyebrow transition-colors hover:border-foreground hover:text-foreground"
+              >
+                {playing ? <Pause size={12} /> : <Play size={12} />}
+                <span>{playing ? "Pause" : "Play"}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => scrollByCard(1)}
+                aria-label="Scroll artisans right"
+                className="border border-border p-2 text-muted-foreground transition-colors hover:border-foreground hover:text-foreground"
+              >
+                <ChevronRight size={16} />
+              </button>
+            </div>
           )}
         </div>
-
-        {specializations.length > 1 && (
-          <div
-            role="tablist"
-            aria-label="Filter artisans by craft"
-            className="mt-8 flex flex-wrap gap-2 border-b border-border pb-4"
-          >
-            {["All", ...specializations].map((role) => {
-              const active = selectedRole === role;
-              return (
-                <button
-                  key={role}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => setSelectedRole(role)}
-                  className={cn(
-                    "border px-3.5 py-1.5 eyebrow transition-colors",
-                    active
-                      ? "border-foreground bg-foreground !text-paper"
-                      : "border-border text-muted-foreground hover:border-foreground hover:text-foreground",
-                  )}
-                >
-                  {role}
-                </button>
-              );
-            })}
-          </div>
-        )}
 
         {previewMode && people.length === 0 && (
           <p role="status" className="mt-5 max-w-xl text-sm text-muted-foreground">
@@ -217,70 +239,60 @@ export function ArtisansSection({
           </p>
         )}
 
-        <ul className="mt-12 grid grid-cols-1 gap-x-7 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
-          {visible.map((person) => {
-            const hasDetails = Boolean(person.biography || person.personalStory || person.voice);
-            return (
-              <li key={person.key} className="group flex flex-col">
-                <button
-                  type="button"
-                  onClick={() => setActiveArtisan(person)}
-                  className="text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4"
+        {people.length > 0 && (
+          <div
+            ref={trackRef}
+            role="region"
+            aria-roledescription="carousel"
+            aria-label="Artisans carousel"
+            onMouseEnter={() => setPausedByInteraction(true)}
+            onMouseLeave={() => setPausedByInteraction(false)}
+            onFocusCapture={() => setPausedByInteraction(true)}
+            onBlurCapture={() => setPausedByInteraction(false)}
+            className="mt-12 flex gap-6 overflow-x-auto pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          >
+            {displayItems.map((person, index) => {
+              const isDuplicate = shouldLoop && index >= people.length;
+              const hasDetails = Boolean(person.biography || person.personalStory || person.voice);
+              return (
+                <div
+                  key={`${person.key}-${index}`}
+                  aria-hidden={isDuplicate}
+                  className="group w-[72vw] shrink-0 sm:w-[44vw] md:w-[30vw] lg:w-[23%]"
                 >
-                  <div className="overflow-hidden border border-border bg-muted/20">
-                    <MediaSlot
-                      kind="portrait"
-                      src={person.src}
-                      alt={person.alt}
-                      label="Portrait"
-                      className="aspect-[3/4] w-full transition-transform duration-700 ease-out group-hover:scale-[1.03]"
-                    />
-                  </div>
-                  <p className="mt-4 eyebrow text-muted-foreground">{person.eyebrow}</p>
-                  <h3 className="mt-1.5 font-display text-2xl leading-snug text-foreground">
-                    {person.name}
-                  </h3>
-                  {(person.craftRole || person.location) && (
-                    <p className="mt-1 text-sm text-muted-foreground">
-                      {[person.craftRole, person.location].filter(Boolean).join(" · ")}
-                    </p>
-                  )}
-                  {hasDetails && (
-                    <span className="mt-3 inline-block eyebrow underline underline-offset-4 opacity-75 transition-opacity group-hover:opacity-100">
-                      Read story →
-                    </span>
-                  )}
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-
-        {totalPages > 1 && (
-          <div className="mt-12 flex items-center justify-between border-t border-border pt-6">
-            <p className="eyebrow text-muted-foreground">
-              Page {safePage + 1} of {totalPages}
-            </p>
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                disabled={safePage === 0}
-                onClick={() => setPage((p) => Math.max(0, p - 1))}
-                aria-label="Previous artisans"
-                className="border border-border p-2 transition-colors hover:border-foreground disabled:opacity-35"
-              >
-                <ChevronLeft size={16} />
-              </button>
-              <button
-                type="button"
-                disabled={safePage >= totalPages - 1}
-                onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
-                aria-label="Next artisans"
-                className="border border-border p-2 transition-colors hover:border-foreground disabled:opacity-35"
-              >
-                <ChevronRight size={16} />
-              </button>
-            </div>
+                  <button
+                    type="button"
+                    tabIndex={isDuplicate ? -1 : 0}
+                    onClick={() => setActiveArtisan(person)}
+                    className="w-full text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4"
+                  >
+                    <div className="overflow-hidden border border-border bg-muted/20">
+                      <MediaSlot
+                        kind="portrait"
+                        src={person.src}
+                        alt={person.alt}
+                        label="Portrait"
+                        className="aspect-[3/4] w-full transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+                      />
+                    </div>
+                    <p className="mt-4 eyebrow text-muted-foreground">{person.eyebrow}</p>
+                    <h3 className="mt-1.5 font-display text-2xl leading-snug text-foreground">
+                      {person.name}
+                    </h3>
+                    {(person.craftRole || person.location) && (
+                      <p className="mt-1 text-sm text-muted-foreground">
+                        {[person.craftRole, person.location].filter(Boolean).join(" · ")}
+                      </p>
+                    )}
+                    {hasDetails && (
+                      <span className="mt-3 inline-block eyebrow underline underline-offset-4 opacity-75 transition-opacity group-hover:opacity-100">
+                        Read story →
+                      </span>
+                    )}
+                  </button>
+                </div>
+              );
+            })}
           </div>
         )}
       </div>
