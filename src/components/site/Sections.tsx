@@ -270,7 +270,7 @@ export function ArtisansSection({
                 <div
                   key={`${person.key}-${index}`}
                   aria-hidden={isDuplicate}
-                  className="group w-[72vw] shrink-0 sm:w-[44vw] md:w-[30vw] lg:w-[23%]"
+                  className="group w-[52vw] shrink-0 sm:w-[32vw] md:w-[22vw] lg:w-[16.5%]"
                 >
                   <button
                     type="button"
@@ -288,7 +288,7 @@ export function ArtisansSection({
                       />
                     </div>
                     <p className="mt-4 eyebrow text-muted-foreground">{person.eyebrow}</p>
-                    <h3 className="mt-1.5 font-display text-2xl leading-snug text-foreground">
+                    <h3 className="mt-1 font-display text-xl leading-snug text-foreground">
                       {person.name}
                     </h3>
                     {(person.craftRole || person.location) && (
