@@ -41,7 +41,7 @@ export function EmbroideredJourney({
 
   return (
     <section id="craft" aria-labelledby="craft-title" className="relative border-t border-border">
-      <div className="mx-auto max-w-[1440px] px-5 pt-20 md:px-10 md:pt-28">
+      <div className="mx-auto max-w-[1440px] px-5 pt-12 md:px-10 md:pt-16">
         <p className="eyebrow">The Craft · Eight chapters</p>
         <h2 id="craft-title" className="mt-4 max-w-3xl text-4xl leading-tight md:text-6xl">
           Follow the embroidered thread, from pasture to loom.
@@ -74,7 +74,7 @@ export function EmbroideredJourney({
         </div>
       </div>
 
-      <div className="mx-auto grid max-w-[1440px] gap-12 px-5 pb-24 md:px-10 lg:mt-14 lg:grid-cols-12">
+      <div className="mx-auto grid max-w-[1440px] gap-12 px-5 pb-14 md:px-10 lg:mt-10 lg:grid-cols-12">
         <div className="hidden lg:col-span-7 lg:block">
           <div className="sticky top-20 h-[calc(100vh-6rem)]">
             <ShawlCanvas
@@ -91,7 +91,7 @@ export function EmbroideredJourney({
             return (
               <li key={c.id}>
                 {zoneStart && (
-                  <div className={i > 0 ? "mt-20" : "mt-4"}>
+                  <div className={i > 0 ? "mt-12" : "mt-4"}>
                     {i > 0 && <div className="seam mb-8" aria-hidden />}
                     <p className="eyebrow !text-earth">{zones[c.zone].range}</p>
                     <h3 className="mt-2 text-3xl italic">{zones[c.zone].label}</h3>

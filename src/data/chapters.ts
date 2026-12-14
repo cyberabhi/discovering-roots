@@ -15,6 +15,7 @@ export interface Chapter {
   caption: string;
   media: { kind: "image" | "video"; src?: string | undefined; alt: string; credit?: string | undefined; externalUrl?: string | undefined; poster?: string | undefined };
   secondaryMedia?: { src?: string | undefined; alt: string; caption?: string | undefined; credit?: string | undefined } | undefined;
+  mediaImages?: { src: string; alt: string; caption?: string | undefined; credit?: string | undefined }[] | undefined;
   portrait?: { src?: string | undefined; alt: string; role: string; voice?: string | undefined; credit?: string | undefined } | undefined;
   audio?: { src?: string | undefined; label: string } | undefined;
   body?: import("@portabletext/react").PortableTextBlock[] | undefined;

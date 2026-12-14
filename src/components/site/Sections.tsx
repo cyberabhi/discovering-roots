@@ -12,7 +12,7 @@ export function OriginSection({
 } = {}) {
   return (
     <section id="origin" aria-labelledby="origin-title" className="weave border-t border-border">
-      <div className="mx-auto grid max-w-[1440px] gap-10 px-5 py-20 md:grid-cols-12 md:px-10 md:py-28">
+      <div className="mx-auto grid max-w-[1440px] gap-10 px-5 py-12 md:grid-cols-12 md:px-10 md:py-16">
         <div className="md:col-span-5">
           <p className="eyebrow">{origin?.eyebrow ?? "Where the story begins"}</p>
           <h2 id="origin-title" className="mt-4 text-4xl leading-tight md:text-5xl">
@@ -202,7 +202,7 @@ export function ArtisansSection({
 
   return (
     <section id="artisans" aria-labelledby="artisans-title" className="border-t border-border">
-      <div className="mx-auto max-w-[1440px] px-5 py-20 md:px-10 md:py-28">
+      <div className="mx-auto max-w-[1440px] px-5 py-12 md:px-10 md:py-16">
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div>
             <p className="eyebrow">The Artisans</p>
@@ -261,7 +261,7 @@ export function ArtisansSection({
             onMouseLeave={() => setPausedByInteraction(false)}
             onFocusCapture={() => setPausedByInteraction(true)}
             onBlurCapture={() => setPausedByInteraction(false)}
-            className="mt-12 flex gap-6 overflow-x-auto pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            className="mt-8 flex gap-6 overflow-x-auto pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           >
             {displayItems.map((person, index) => {
               const isDuplicate = shouldLoop && index >= people.length;
@@ -391,7 +391,7 @@ export function ShawlDetailGallery({ shawl }: { shawl: ShawlView | null }) {
       aria-labelledby="shawl-title"
       className="border-t border-border bg-cashmere/40"
     >
-      <div className="mx-auto max-w-[1440px] px-5 py-20 md:px-10 md:py-28">
+      <div className="mx-auto max-w-[1440px] px-5 py-12 md:px-10 md:py-16">
         <div className="grid gap-6 md:grid-cols-12">
           <div className="md:col-span-4">
             <p className="eyebrow">Authenticity · The finished shawl</p>
@@ -469,7 +469,7 @@ export function ShawlDetailGallery({ shawl }: { shawl: ShawlView | null }) {
 export function PreservationSection({ cta }: { cta: SiteSettingsView["cta"] }) {
   return (
     <section id="support" aria-labelledby="support-title" className="border-t border-border">
-      <div className="mx-auto grid max-w-[1440px] gap-14 px-5 py-20 md:grid-cols-12 md:px-10 md:py-28">
+      <div className="mx-auto grid max-w-[1440px] gap-10 px-5 py-12 md:grid-cols-12 md:px-10 md:py-16">
         <div className="md:col-span-6">
           <p className="eyebrow">Why this craft matters</p>
           <h2 id="support-title" className="mt-4 text-4xl leading-tight md:text-5xl">

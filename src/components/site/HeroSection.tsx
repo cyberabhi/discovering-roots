@@ -51,7 +51,7 @@ export function HeroSection({
       {includeOrigin && (
         <div
           id="story"
-          className="mx-auto grid max-w-[1440px] gap-10 px-5 py-20 md:grid-cols-12 md:px-10 md:py-28"
+          className="mx-auto grid max-w-[1440px] gap-10 px-5 py-12 md:grid-cols-12 md:px-10 md:py-16"
         >
           <div className="md:col-span-4 md:pt-10">
             <p className="eyebrow">{storySection?.eyebrow ?? "The Story"}</p>

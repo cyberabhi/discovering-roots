@@ -66,67 +66,131 @@ export const ProcessChapter = forwardRef<HTMLElement, Props>(function ProcessCha
 });
 
 function ChapterMedia({ chapter: c }: { chapter: Chapter }) {
-  const [slide, setSlide] = useState(0);
-  const hasCarousel = c.media.kind === "image" && !!c.media.src && !!c.secondaryMedia?.src;
+  const images =
+    c.mediaImages && c.mediaImages.length > 0
+      ? c.mediaImages
+      : [
+          ...(c.media.kind === "image" && c.media.src
+            ? [{ src: c.media.src, alt: c.media.alt, caption: c.caption }]
+            : []),
+          ...(c.secondaryMedia?.src
+            ? [
+                {
+                  src: c.secondaryMedia.src,
+                  alt: c.secondaryMedia.alt,
+                  caption: c.secondaryMedia.caption ?? c.caption,
+                },
+              ]
+            : []),
+        ];
 
-  if (!hasCarousel) {
+  if (c.media.kind === "video") {
     return (
-      <figure className="mt-7">
+      <div className="mt-7 space-y-6">
+        <figure>
+          <MediaSlot
+            kind="video"
+            src={c.media.src}
+            externalUrl={c.media.externalUrl}
+            alt={c.media.alt}
+            label="Documentary clip"
+            className="aspect-[4/3] w-full"
+          />
+          <figcaption className="mt-2 text-sm text-muted-foreground">{c.caption}</figcaption>
+        </figure>
+        {images.length > 0 && <ChapterImageGallery title={c.title} images={images} fallbackCaption={c.caption} />}
+      </div>
+    );
+  }
+
+  if (images.length >= 2) {
+    return (
+      <div className="mt-7">
+        <ChapterImageGallery title={c.title} images={images} fallbackCaption={c.caption} />
+      </div>
+    );
+  }
+
+  return (
+    <figure className="mt-7">
+      <MediaSlot
+        kind={c.media.kind}
+        src={c.media.src}
+        externalUrl={c.media.externalUrl}
+        alt={c.media.alt}
+        label="Documentary image"
+        className="aspect-[4/3] w-full"
+      />
+      <figcaption className="mt-2 text-sm text-muted-foreground">{c.caption}</figcaption>
+    </figure>
+  );
+}
+
+function ChapterImageGallery({
+  title,
+  images,
+  fallbackCaption,
+}: {
+  title: string;
+  images: { src: string; alt: string; caption?: string | undefined; credit?: string | undefined }[];
+  fallbackCaption: string;
+}) {
+  const [slide, setSlide] = useState(0);
+  if (images.length === 1) {
+    const img = images[0]!;
+    return (
+      <figure>
         <MediaSlot
-          kind={c.media.kind}
-          src={c.media.src}
-          externalUrl={c.media.externalUrl}
-          alt={c.media.alt}
-          label={c.media.kind === "video" ? "Documentary clip" : "Documentary image"}
+          kind="image"
+          src={img.src}
+          alt={img.alt}
+          label="Documentary image"
           className="aspect-[4/3] w-full"
         />
-        <figcaption className="mt-2 text-sm text-muted-foreground">{c.caption}</figcaption>
+        <figcaption className="mt-2 text-sm text-muted-foreground">
+          {img.caption ?? fallbackCaption}
+        </figcaption>
       </figure>
     );
   }
 
-  const slides = [
-    { src: c.media.src!, alt: c.media.alt, caption: c.caption },
-    {
-      src: c.secondaryMedia!.src!,
-      alt: c.secondaryMedia!.alt,
-      caption: c.secondaryMedia!.caption ?? c.caption,
-    },
-  ];
-  const current = slides[slide] ?? slides[0]!;
+  const count = images.length;
+  const current = images[slide % count] ?? images[0]!;
 
   return (
-    <figure className="mt-7">
+    <figure>
       <div
         role="region"
         aria-roledescription="carousel"
-        aria-label={`${c.title} process images`}
+        aria-label={`${title} process images`}
         className="relative aspect-[4/3] w-full overflow-hidden border border-border bg-muted/20"
       >
-        {slides.map((item, idx) => (
+        {images.map((item, idx) => (
           <img
             key={item.src}
             src={item.src}
             alt={item.alt}
-            aria-hidden={idx !== slide}
+            aria-hidden={idx !== slide % count}
             className={cn(
               "absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ease-in-out",
-              idx === slide ? "opacity-100" : "pointer-events-none opacity-0",
+              idx === slide % count ? "opacity-100" : "pointer-events-none opacity-0",
             )}
           />
         ))}
         <div className="absolute inset-x-3 bottom-3 flex items-center justify-between">
           <div className="flex items-center gap-1.5 bg-paper/85 px-2 py-1 backdrop-blur-sm">
-            {slides.map((item, idx) => (
+            {images.map((item, idx) => (
               <button
                 key={item.src}
                 type="button"
-                aria-label={`Show image ${idx + 1} of 2`}
-                aria-pressed={idx === slide}
+                aria-label={`Show image ${idx + 1} of ${count}`}
+                aria-pressed={idx === slide % count}
                 onClick={() => setSlide(idx)}
                 className={cn(
                   "h-1.5 transition-all",
-                  idx === slide ? "w-5 bg-foreground" : "w-2 bg-foreground/30 hover:bg-foreground/60",
+                  idx === slide % count
+                    ? "w-5 bg-foreground"
+                    : "w-2 bg-foreground/30 hover:bg-foreground/60",
                 )}
               />
             ))}
@@ -134,7 +198,7 @@ function ChapterMedia({ chapter: c }: { chapter: Chapter }) {
           <div className="flex items-center gap-1">
             <button
               type="button"
-              onClick={() => setSlide((s) => (s + 1) % 2)}
+              onClick={() => setSlide((s) => (s - 1 + count) % count)}
               aria-label="Previous process image"
               className="border border-border bg-paper/85 p-1.5 text-foreground backdrop-blur-sm transition-colors hover:bg-paper"
             >
@@ -142,7 +206,7 @@ function ChapterMedia({ chapter: c }: { chapter: Chapter }) {
             </button>
             <button
               type="button"
-              onClick={() => setSlide((s) => (s + 1) % 2)}
+              onClick={() => setSlide((s) => (s + 1) % count)}
               aria-label="Next process image"
               className="border border-border bg-paper/85 p-1.5 text-foreground backdrop-blur-sm transition-colors hover:bg-paper"
             >
@@ -152,9 +216,9 @@ function ChapterMedia({ chapter: c }: { chapter: Chapter }) {
         </div>
       </div>
       <figcaption className="mt-2 flex items-baseline justify-between gap-4 text-sm text-muted-foreground">
-        <span>{current.caption}</span>
+        <span>{current.caption ?? fallbackCaption}</span>
         <span className="eyebrow shrink-0">
-          {slide + 1} / {slides.length}
+          {(slide % count) + 1} / {count}
         </span>
       </figcaption>
     </figure>

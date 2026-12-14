@@ -144,6 +144,9 @@ export function mapChapter(c: CmsChapter, urlFor: UrlFor, preview = false): Chap
     .map((a) => mapArtisanPortrait(a, urlFor, preview))
     .find(Boolean);
   const audioUrl = safeMediaUrl(c.audio?.fileUrl) ?? safeMediaUrl(c.audio?.externalUrl);
+  const mediaImages = [hero, secondary].filter(
+    (img): img is ViewImage & { src: string } => Boolean(img?.src),
+  );
   return {
     id: s(c.slug) ?? fallback.id,
     number: n,
@@ -161,6 +164,7 @@ export function mapChapter(c: CmsChapter, urlFor: UrlFor, preview = false): Chap
       (preview ? "Documentary caption not provided in this draft." : fallback.caption),
     media,
     ...(secondary?.src ? { secondaryMedia: secondary } : {}),
+    ...(mediaImages.length ? { mediaImages } : {}),
     portrait,
     audio: audioUrl
       ? { src: audioUrl, label: s(c.audio?.caption) ?? "Field recording" }
