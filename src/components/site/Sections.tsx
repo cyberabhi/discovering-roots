@@ -415,7 +415,7 @@ export function ShawlDetailGallery({
         <div className="mx-auto max-w-[1440px] px-5 py-12 md:px-10 md:py-16">
           <div className="grid gap-8 md:grid-cols-12 md:items-end">
             <div className="md:col-span-6">
-              <p className="eyebrow text-maroon">Collection &amp; Authenticity · Basohali</p>
+              <p className="eyebrow text-maroon">Collection</p>
               <h2 id="shawl-title" className="mt-4 text-4xl leading-tight md:text-5xl">
                 {shawl?.title ?? "Authentic Pashmina, woven one piece at a time."}
               </h2>
@@ -528,7 +528,7 @@ export function ShawlDetailGallery({
         {shawl ? (
           <div className="grid gap-6 md:grid-cols-12">
             <div className="md:col-span-4">
-              <p className="eyebrow text-maroon">Collection &amp; Authenticity</p>
+              <p className="eyebrow text-maroon">Collection</p>
               <h2 id="shawl-title" className="mt-4 text-4xl leading-tight md:text-5xl">
                 {shawl.title}
               </h2>
@@ -605,7 +605,7 @@ export function ShawlDetailGallery({
         ) : (
           <div className="grid gap-8 md:grid-cols-12 md:items-center">
             <div className="md:col-span-6">
-              <p className="eyebrow text-maroon">Collection &amp; Authenticity · Basohali</p>
+              <p className="eyebrow text-maroon">Collection</p>
               <h2 id="shawl-title" className="mt-4 text-4xl leading-tight md:text-5xl">
                 Authentic Pashmina, woven one piece at a time.
               </h2>
