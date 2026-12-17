@@ -457,16 +457,6 @@ async function main() {
       materials: item.materials,
       colors: item.colors,
       weaveTechnique: item.weaveTechnique,
-      craftTechniqueRef: {
-        _type: "reference",
-        _ref: item.techniqueId,
-        _weak: true,
-      },
-      collectionRef: {
-        _type: "reference",
-        _ref: "collection-basohali-wraps",
-        _weak: true,
-      },
       ...(item.embroideryDetails ? { embroideryDetails: item.embroideryDetails } : {}),
       ...(item.designerCredit ? { designerCredit: item.designerCredit } : {}),
       ...(item.artisanIds

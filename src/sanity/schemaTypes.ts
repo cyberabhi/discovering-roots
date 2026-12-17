@@ -267,7 +267,7 @@ export const journeyChapterSchema = defineType({
       title: "Related artisan profiles",
       type: "array",
       group: "people",
-      of: [defineArrayMember({ type: "reference", to: [{ type: "artisanProfile" }] })],
+      of: [defineArrayMember({ type: "reference", weak: true, to: [{ type: "artisanProfile" }] })],
     }),
     defineField({
       name: "toolsAndMaterials",
@@ -911,6 +911,8 @@ export const shawlSchema = defineType({
       title: "Craft technique reference",
       type: "reference",
       group: "craft",
+      weak: true,
+      hidden: true,
       to: [{ type: "craftTechnique" }],
     }),
     defineField({
@@ -952,13 +954,15 @@ export const shawlSchema = defineType({
       title: "Associated artisan profiles",
       type: "array",
       group: "people",
-      of: [defineArrayMember({ type: "reference", to: [{ type: "artisanProfile" }] })],
+      of: [defineArrayMember({ type: "reference", weak: true, to: [{ type: "artisanProfile" }] })],
     }),
     defineField({
       name: "collectionRef",
       title: "Collection",
       type: "reference",
       group: "commerce",
+      weak: true,
+      hidden: true,
       to: [{ type: "collection" }],
     }),
     defineField({
@@ -1370,7 +1374,7 @@ export const collectionSchema = defineType({
       name: "shawls",
       title: "Included shawls",
       type: "array",
-      of: [defineArrayMember({ type: "reference", to: [{ type: "shawl" }] })],
+      of: [defineArrayMember({ type: "reference", weak: true, to: [{ type: "shawl" }] })],
     }),
     defineField({
       name: "publicationStatus",
@@ -1415,13 +1419,13 @@ export const storySchema = defineType({
       name: "relatedArtisans",
       title: "Related artisans",
       type: "array",
-      of: [defineArrayMember({ type: "reference", to: [{ type: "artisanProfile" }] })],
+      of: [defineArrayMember({ type: "reference", weak: true, to: [{ type: "artisanProfile" }] })],
     }),
     defineField({
       name: "relatedShawls",
       title: "Related shawls",
       type: "array",
-      of: [defineArrayMember({ type: "reference", to: [{ type: "shawl" }] })],
+      of: [defineArrayMember({ type: "reference", weak: true, to: [{ type: "shawl" }] })],
     }),
     defineField({
       name: "publicationStatus",

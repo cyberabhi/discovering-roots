@@ -192,8 +192,6 @@ describe("Sanity Studio schemas", () => {
       "journeyChapter",
       "artisanProfile",
       "shawl",
-      "collection",
-      "craftTechnique",
       "story",
       "documentaryMedia",
       "visualPage",
@@ -274,5 +272,16 @@ describe("Sanity Studio schemas", () => {
     expect(HOMEPAGE_COLLECTION_SHAWLS_QUERY).toContain('publicationStatus == "published"');
     expect(HOMEPAGE_COLLECTION_SHAWLS_QUERY).toContain("$preview == true");
     expect(SETTINGS_QUERY).toContain("journeyCanvasBackground{ asset, alt, caption, credit }");
+  });
+
+  it("marks shawl reference fields as weak so drafts can publish independently", () => {
+    const collectionField = shawlSchema.fields.find(({ name }) => name === "collectionRef");
+    const techniqueField = shawlSchema.fields.find(({ name }) => name === "craftTechniqueRef");
+    const artisansField = shawlSchema.fields.find(({ name }) => name === "artisans") as
+      { of?: Array<{ weak?: boolean }> } | undefined;
+
+    expect((collectionField as { weak?: boolean } | undefined)?.weak).toBe(true);
+    expect((techniqueField as { weak?: boolean } | undefined)?.weak).toBe(true);
+    expect(artisansField?.of?.[0]?.weak).toBe(true);
   });
 });

@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { siteContentQuery } from "@/lib/content.functions";
 import { SiteHeader } from "@/components/site/SiteHeader";
@@ -52,6 +53,28 @@ export const Route = createFileRoute("/")({
 function Index() {
   const content = Route.useLoaderData();
   const { previewError } = Route.useSearch();
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if ("scrollRestoration" in window.history) {
+      window.history.scrollRestoration = "manual";
+    }
+    const navEntries =
+      typeof window.performance?.getEntriesByType === "function"
+        ? (window.performance.getEntriesByType("navigation") as PerformanceNavigationTiming[])
+        : [];
+    const isReload = navEntries[0]?.type === "reload";
+    if (isReload) {
+      if (window.location.hash) {
+        window.history.replaceState(
+          null,
+          "",
+          `${window.location.pathname}${window.location.search}`,
+        );
+      }
+      window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+    }
+  }, []);
 
   return (
     <>

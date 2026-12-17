@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type MouseEvent } from "react";
 import { Link } from "@tanstack/react-router";
 import { Menu, ShoppingBag, X } from "lucide-react";
 import { useBag } from "@/lib/bag";
@@ -32,6 +32,20 @@ export function SiteHeader({
   const resolveHref = (href: string) =>
     href.startsWith("#") && homePrefix ? `${homePrefix}${href}` : href;
 
+  const handleSectionClick = (event: MouseEvent<HTMLAnchorElement>, href: string) => {
+    setOpen(false);
+    if (homePrefix || !href.startsWith("#") || typeof window === "undefined") return;
+    const targetId = href.slice(1);
+    const target = targetId ? document.getElementById(targetId) : null;
+    if (!target) return;
+    event.preventDefault();
+    const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches ?? false;
+    target.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth" });
+    if (window.location.hash) {
+      window.history.replaceState(null, "", `${window.location.pathname}${window.location.search}`);
+    }
+  };
+
   return (
     <>
       {previewMode && (
@@ -62,6 +76,7 @@ export function SiteHeader({
                 <li key={n.href}>
                   <a
                     href={resolveHref(n.href)}
+                    onClick={(event) => handleSectionClick(event, n.href)}
                     className="eyebrow !text-foreground/80 transition-colors hover:!text-foreground"
                   >
                     {n.label}
@@ -110,7 +125,7 @@ export function SiteHeader({
                 <li key={n.href}>
                   <a
                     href={resolveHref(n.href)}
-                    onClick={() => setOpen(false)}
+                    onClick={(event) => handleSectionClick(event, n.href)}
                     className="block py-3 font-display text-2xl"
                   >
                     {n.label}
