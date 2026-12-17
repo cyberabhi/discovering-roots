@@ -18,7 +18,7 @@ export interface CatalogueShawl {
   title: string;
   subtitle: string;
   editorialDescription: string;
-  priceInr: number;
+  priceInr?: number | undefined;
   dimensions: {
     raw: string;
     width: number;

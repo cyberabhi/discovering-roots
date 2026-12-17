@@ -109,9 +109,10 @@ export function mapCmsShawlToCatalogue(
 ): CatalogueShawl | null {
   const slug = raw.slug?.trim();
   const title = raw.title?.trim();
-  if (!slug || !title || typeof raw.priceInr !== "number") return null;
+  if (!slug || !title) return null;
 
   const fallback = findCatalogueShawlBySlug(slug);
+  const priceInr = typeof raw.priceInr === "number" ? raw.priceInr : fallback?.priceInr;
   const mainImage =
     mapCmsImage(raw.mainImage, env, `${title} — full shawl`, "hanging", 1600) ??
     fallback?.mainImage;
@@ -150,7 +151,7 @@ export function mapCmsShawlToCatalogue(
     title,
     subtitle: raw.subtitle?.trim() || fallback?.subtitle || raw.weaveTechnique?.trim() || "",
     editorialDescription: raw.description?.trim() || fallback?.editorialDescription || "",
-    priceInr: raw.priceInr,
+    ...(typeof priceInr === "number" ? { priceInr } : {}),
     dimensions: {
       raw: raw.dimensions?.trim() || fallback?.dimensions.raw || "",
       width: rawWidth,

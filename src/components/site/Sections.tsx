@@ -417,7 +417,7 @@ export function ShawlDetailGallery({
             <div className="md:col-span-6">
               <p className="eyebrow text-maroon">Collection</p>
               <h2 id="shawl-title" className="mt-4 text-4xl leading-tight md:text-5xl">
-                {shawl?.title ?? "Authentic Pashmina, woven one piece at a time."}
+                Authentic Pashmina, woven one piece at a time.
               </h2>
             </div>
             <div className="md:col-span-5 md:col-start-8">

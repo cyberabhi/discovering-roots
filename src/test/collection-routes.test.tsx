@@ -9,6 +9,7 @@ import {
 } from "@/data/catalogue";
 import { BagProvider, useBag } from "@/lib/bag";
 import { formatInr } from "@/lib/format";
+import { mapCmsShawlToCatalogue } from "@/lib/sanity/catalogue.server";
 import { routeTree } from "@/routeTree.gen";
 
 vi.mock("@/lib/catalogue.functions", async () => {
@@ -142,5 +143,35 @@ describe("Editorial shawl catalogue and bag", () => {
         name: "Two faces of one celebration, stitch by stitch.",
       }),
     ).toBeVisible();
+  });
+
+  it("maps Sanity shawls even when optional priceInr is not yet set", () => {
+    const mapped = mapCmsShawlToCatalogue(
+      {
+        _id: "b0573072",
+        title: "Devotion",
+        slug: "devotion",
+        publicationStatus: "published",
+        mainImage: {
+          asset: { _ref: "image-a7bb940d93fc0d52405216c843db0ed76c1c93e3-4160x6240-jpg" },
+          alt: "4patta-shawal",
+        },
+      },
+      {
+        configured: true,
+        projectId: "1md6mwa7",
+        dataset: "production",
+        apiVersion: "2025-02-19",
+        readToken: undefined,
+        previewSecret: undefined,
+        missing: [],
+        invalid: [],
+      },
+    );
+
+    expect(mapped).not.toBeNull();
+    expect(mapped?.title).toBe("Devotion");
+    expect(mapped?.priceInr).toBeUndefined();
+    expect(mapped?.mainImage.src).toContain("https://cdn.sanity.io/images/1md6mwa7/production/");
   });
 });

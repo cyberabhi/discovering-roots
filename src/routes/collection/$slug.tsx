@@ -29,8 +29,12 @@ export const Route = createFileRoute("/collection/$slug")({
     if (!shawl) {
       return { meta: [{ title: "Shawl not found — Discovering Roots" }] };
     }
+    const priceLabel =
+      typeof shawl.priceInr === "number" ? formatInr(shawl.priceInr) : "Price on request";
     const title = `${shawl.title} — Discovering Roots`;
-    const description = `${shawl.subtitle}. ${shawl.dimensions.raw} · ${formatInr(shawl.priceInr)}.`;
+    const description = [shawl.subtitle, shawl.dimensions.raw, priceLabel]
+      .filter(Boolean)
+      .join(" · ");
     return {
       meta: [
         { title },
@@ -58,13 +62,17 @@ function buildProductJsonLd(shawl: CatalogueShawl) {
       name: "Discovering Roots",
     },
     material: shawl.material.join(", "),
-    offers: {
-      "@type": "Offer",
-      priceCurrency: "INR",
-      price: shawl.priceInr,
-      availability: "https://schema.org/InStock",
-      itemCondition: "https://schema.org/NewCondition",
-    },
+    ...(typeof shawl.priceInr === "number"
+      ? {
+          offers: {
+            "@type": "Offer",
+            priceCurrency: "INR",
+            price: shawl.priceInr,
+            availability: "https://schema.org/InStock",
+            itemCondition: "https://schema.org/NewCondition",
+          },
+        }
+      : {}),
   };
 }
 
@@ -77,9 +85,11 @@ function ProductDetailPage() {
   if (!shawl) return null;
 
   const inBag = hasItem(shawl.productId);
+  const canPurchase = typeof shawl.priceInr === "number" && shawl.priceInr > 0;
   const allImages = [shawl.mainImage, ...shawl.gallery];
 
   const handleAddToBag = () => {
+    if (typeof shawl.priceInr !== "number" || shawl.priceInr <= 0) return;
     const result = addItem({
       productId: shawl.productId,
       slug: shawl.slug,
@@ -98,6 +108,7 @@ function ProductDetailPage() {
   };
 
   const handleBuyNow = () => {
+    if (!canPurchase) return;
     handleAddToBag();
     void navigate({ to: "/bag" });
   };
@@ -169,10 +180,10 @@ function ProductDetailPage() {
                 <div className="flex flex-wrap items-baseline justify-between gap-4 border-y border-border py-4">
                   <div>
                     <p className="font-display text-3xl text-foreground">
-                      {formatInr(shawl.priceInr)}
+                      {canPurchase ? formatInr(shawl.priceInr!) : "Price on request"}
                     </p>
                     <p className="mt-0.5 text-xs text-muted-foreground">
-                      INR · Checkout currency for India & international collectors
+                      INR · Checkout currency for India &amp; international collectors
                     </p>
                   </div>
                   <span className="inline-flex items-center gap-1.5 border border-border bg-cashmere/60 px-2.5 py-1 eyebrow text-foreground">
@@ -181,31 +192,39 @@ function ProductDetailPage() {
                   </span>
                 </div>
 
-                <p className="leading-relaxed text-muted-foreground">
-                  {shawl.editorialDescription}
-                </p>
+                {shawl.editorialDescription && (
+                  <p className="leading-relaxed text-muted-foreground">
+                    {shawl.editorialDescription}
+                  </p>
+                )}
 
-                <div className="hidden gap-3 sm:flex">
-                  <button
-                    type="button"
-                    onClick={handleBuyNow}
-                    className="flex-1 bg-slate px-6 py-3.5 eyebrow !text-paper transition-opacity hover:opacity-90"
-                  >
-                    Buy Now
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleAddToBag}
-                    className="inline-flex flex-1 items-center justify-center gap-2 border border-slate px-6 py-3.5 eyebrow !text-slate transition-colors hover:bg-cashmere"
-                  >
-                    {inBag ? (
-                      <Check size={14} aria-hidden />
-                    ) : (
-                      <ShoppingBag size={14} aria-hidden />
-                    )}
-                    <span>{inBag ? "In Bag (1 of 1)" : "Add to Bag"}</span>
-                  </button>
-                </div>
+                {canPurchase ? (
+                  <div className="hidden gap-3 sm:flex">
+                    <button
+                      type="button"
+                      onClick={handleBuyNow}
+                      className="flex-1 bg-slate px-6 py-3.5 eyebrow !text-paper transition-opacity hover:opacity-90"
+                    >
+                      Buy Now
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleAddToBag}
+                      className="inline-flex flex-1 items-center justify-center gap-2 border border-slate px-6 py-3.5 eyebrow !text-slate transition-colors hover:bg-cashmere"
+                    >
+                      {inBag ? (
+                        <Check size={14} aria-hidden />
+                      ) : (
+                        <ShoppingBag size={14} aria-hidden />
+                      )}
+                      <span>{inBag ? "In Bag (1 of 1)" : "Add to Bag"}</span>
+                    </button>
+                  </div>
+                ) : (
+                  <p className="border border-border bg-cashmere/50 px-4 py-3 text-sm text-muted-foreground">
+                    Pricing for this edition is being confirmed in our studio archive.
+                  </p>
+                )}
 
                 {feedback && (
                   <p role="status" className="text-xs text-maroon">
@@ -217,22 +236,28 @@ function ProductDetailPage() {
                 )}
 
                 <dl className="divide-y divide-border border-t border-border text-sm">
-                  <div className="grid grid-cols-3 gap-3 py-3">
-                    <dt className="eyebrow text-muted-foreground">Dimensions</dt>
-                    <dd className="col-span-2 text-foreground">{shawl.dimensions.raw}</dd>
-                  </div>
+                  {shawl.dimensions.raw && (
+                    <div className="grid grid-cols-3 gap-3 py-3">
+                      <dt className="eyebrow text-muted-foreground">Dimensions</dt>
+                      <dd className="col-span-2 text-foreground">{shawl.dimensions.raw}</dd>
+                    </div>
+                  )}
                   <div className="grid grid-cols-3 gap-3 py-3">
                     <dt className="eyebrow text-muted-foreground">Weave</dt>
                     <dd className="col-span-2 text-foreground">{shawl.weaveTechnique}</dd>
                   </div>
-                  <div className="grid grid-cols-3 gap-3 py-3">
-                    <dt className="eyebrow text-muted-foreground">Colours</dt>
-                    <dd className="col-span-2 text-foreground">{shawl.colors.join(", ")}</dd>
-                  </div>
-                  <div className="grid grid-cols-3 gap-3 py-3">
-                    <dt className="eyebrow text-muted-foreground">Material</dt>
-                    <dd className="col-span-2 text-foreground">{shawl.material.join(" · ")}</dd>
-                  </div>
+                  {shawl.colors.length > 0 && (
+                    <div className="grid grid-cols-3 gap-3 py-3">
+                      <dt className="eyebrow text-muted-foreground">Colours</dt>
+                      <dd className="col-span-2 text-foreground">{shawl.colors.join(", ")}</dd>
+                    </div>
+                  )}
+                  {shawl.material.length > 0 && (
+                    <div className="grid grid-cols-3 gap-3 py-3">
+                      <dt className="eyebrow text-muted-foreground">Material</dt>
+                      <dd className="col-span-2 text-foreground">{shawl.material.join(" · ")}</dd>
+                    </div>
+                  )}
                   {shawl.embroideryDetails && (
                     <div className="grid grid-cols-3 gap-3 py-3">
                       <dt className="eyebrow text-muted-foreground">Embroidery</dt>
@@ -335,32 +360,34 @@ function ProductDetailPage() {
         </div>
 
         {/* Mobile sticky purchase bar */}
-        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-paper/95 px-4 py-3 backdrop-blur-sm sm:hidden">
-          <div className="flex items-center justify-between gap-3">
-            <div>
-              <p className="text-[0.65rem] uppercase tracking-[0.16em] text-muted-foreground">
-                1 of 1 · INR
-              </p>
-              <p className="font-display text-xl text-foreground">{formatInr(shawl.priceInr)}</p>
-            </div>
-            <div className="flex gap-2">
-              <button
-                type="button"
-                onClick={handleAddToBag}
-                className="border border-slate px-3.5 py-2.5 eyebrow !text-slate"
-              >
-                {inBag ? "In Bag" : "Add"}
-              </button>
-              <button
-                type="button"
-                onClick={handleBuyNow}
-                className="bg-slate px-4 py-2.5 eyebrow !text-paper"
-              >
-                Buy Now
-              </button>
+        {canPurchase && (
+          <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-paper/95 px-4 py-3 backdrop-blur-sm sm:hidden">
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <p className="text-[0.65rem] uppercase tracking-[0.16em] text-muted-foreground">
+                  1 of 1 · INR
+                </p>
+                <p className="font-display text-xl text-foreground">{formatInr(shawl.priceInr!)}</p>
+              </div>
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={handleAddToBag}
+                  className="border border-slate px-3.5 py-2.5 eyebrow !text-slate"
+                >
+                  {inBag ? "In Bag" : "Add"}
+                </button>
+                <button
+                  type="button"
+                  onClick={handleBuyNow}
+                  className="bg-slate px-4 py-2.5 eyebrow !text-paper"
+                >
+                  Buy Now
+                </button>
+              </div>
             </div>
           </div>
-        </div>
+        )}
       </main>
       <SiteFooter
         brandName="Discovering Roots"

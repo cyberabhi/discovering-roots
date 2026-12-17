@@ -86,15 +86,19 @@ function CollectionCard({ shawl }: { shawl: CatalogueShawl }) {
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <p className="eyebrow text-muted-foreground">{shawl.weaveTechnique}</p>
             <p className="font-sans text-sm font-medium text-foreground">
-              {formatInr(shawl.priceInr)}
+              {typeof shawl.priceInr === "number" ? formatInr(shawl.priceInr) : "Price on request"}
             </p>
           </div>
           <h2 className="font-display text-xl leading-snug text-foreground md:text-2xl">
             {shawl.title}
           </h2>
-          <p className="text-xs text-muted-foreground sm:text-sm">
-            {shawl.dimensions.raw} · {shawl.colors.slice(0, 2).join(" & ")}
-          </p>
+          {(shawl.dimensions.raw || shawl.colors.length > 0) && (
+            <p className="text-xs text-muted-foreground sm:text-sm">
+              {[shawl.dimensions.raw, shawl.colors.slice(0, 2).join(" & ")]
+                .filter(Boolean)
+                .join(" · ")}
+            </p>
+          )}
         </div>
       </Link>
     </article>
@@ -172,9 +176,11 @@ function CollectionPage() {
                   by stitch across nearly three months of dedicated handwork.
                 </p>
                 <div className="mt-6 flex flex-wrap items-center gap-5">
-                  <span className="font-display text-2xl text-foreground">
-                    {formatInr(spotlight.priceInr)}
-                  </span>
+                  {typeof spotlight.priceInr === "number" && (
+                    <span className="font-display text-2xl text-foreground">
+                      {formatInr(spotlight.priceInr)}
+                    </span>
+                  )}
                   <Link
                     to="/collection/$slug"
                     params={{ slug: spotlight.slug }}
