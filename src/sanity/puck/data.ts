@@ -185,9 +185,9 @@ export function validateVisualPageData(input: unknown): VisualPageValidation {
               ...block,
               props: {
                 ...block.props,
-                headingSize: block.props.headingSize ?? "medium",
-                headingWeight: block.props.headingWeight ?? "normal",
-                headingStyle: block.props.headingStyle ?? "normal",
+                headingSize: block.props["headingSize"] ?? "medium",
+                headingWeight: block.props["headingWeight"] ?? "normal",
+                headingStyle: block.props["headingStyle"] ?? "normal",
               },
             }
           : block,

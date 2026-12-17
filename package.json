@@ -12,7 +12,8 @@
     "format": "prettier --write .",
     "test": "vitest run",
     "test:watch": "vitest",
-    "seed:sanity": "node scripts/seed-sanity.mjs"
+    "seed:sanity": "node scripts/seed-sanity.mjs",
+    "seed:catalogue": "node scripts/seed-catalogue-drafts.mjs"
   },
   "overrides": {
     "rolldown": "1.2.1",

@@ -1,0 +1,146 @@
+import { QueryClient } from "@tanstack/react-query";
+import { RouterProvider, createMemoryHistory, createRouter } from "@tanstack/react-router";
+import { act, fireEvent, render, renderHook, screen } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+import {
+  CATALOGUE_SHAWLS,
+  filterCatalogueShawls,
+  findCatalogueShawlBySlug,
+} from "@/data/catalogue";
+import { BagProvider, useBag } from "@/lib/bag";
+import { formatInr } from "@/lib/format";
+import { routeTree } from "@/routeTree.gen";
+
+vi.mock("@/lib/catalogue.functions", async () => {
+  const { queryOptions } = await import("@tanstack/react-query");
+  return {
+    getCollectionShawls: vi.fn(),
+    getCollectionShawlBySlug: vi.fn(),
+    collectionShawlsQuery: (scope: "published" | "preview" = "published") =>
+      queryOptions({
+        queryKey: ["collection-shawls", scope],
+        queryFn: async () => ({
+          source: "catalogue-draft" as const,
+          preview: scope === "preview",
+          notice: null,
+          collection: {
+            eyebrow: "Basohali Pashmina Archive · Editions",
+            title: "Woven one at a time, each piece stands alone.",
+            intro: "Every shawl is photographed in natural daylight.",
+          },
+          shawls: CATALOGUE_SHAWLS,
+        }),
+      }),
+    collectionShawlQuery: (slug: string, scope: "published" | "preview" = "published") =>
+      queryOptions({
+        queryKey: ["collection-shawl", slug, scope],
+        queryFn: async () => ({
+          source: "catalogue-draft" as const,
+          preview: scope === "preview",
+          shawl: findCatalogueShawlBySlug(slug) ?? null,
+        }),
+      }),
+  };
+});
+
+describe("Editorial shawl catalogue and bag", () => {
+  it("preserves all eight PDF catalogue entries and flagged values verbatim", () => {
+    expect(CATALOGUE_SHAWLS).toHaveLength(8);
+    expect(findCatalogueShawlBySlug("the-barati")?.priceInr).toBe(250000);
+    expect(findCatalogueShawlBySlug("natural-two-tone-chus-mish-52x110")?.dimensions.raw).toBe(
+      '52" × 110"',
+    );
+    expect(findCatalogueShawlBySlug("natural-two-tone-chus-mish-48x90")?.dimensions.raw).toBe(
+      '48" × 90"',
+    );
+    expect(findCatalogueShawlBySlug("madder-natural-beige-chus-mish")?.dimensions.raw).toBe(
+      '150" × 90"',
+    );
+    expect(findCatalogueShawlBySlug("madder-natural-beige-chus-mish")?.needsOwnerConfirmation).toBe(
+      true,
+    );
+  });
+
+  it("formats INR using Indian numbering and filters pieces accurately", () => {
+    expect(formatInr(250000)).toBe("₹2,50,000");
+    expect(formatInr(65000)).toBe("₹65,000");
+
+    expect(filterCatalogueShawls(CATALOGUE_SHAWLS, "all")).toHaveLength(8);
+    expect(filterCatalogueShawls(CATALOGUE_SHAWLS, "natural-shades")).toHaveLength(8);
+    expect(filterCatalogueShawls(CATALOGUE_SHAWLS, "two-tone-weaves")).toHaveLength(6);
+    expect(filterCatalogueShawls(CATALOGUE_SHAWLS, "embroidered-pieces")).toHaveLength(5);
+    expect(filterCatalogueShawls(CATALOGUE_SHAWLS, "chus-mish")).toHaveLength(7);
+  });
+
+  it("prevents duplicate bag entries for a unique quantity-1 shawl", () => {
+    window.localStorage?.clear?.();
+    const { result } = renderHook(() => useBag(), { wrapper: BagProvider });
+
+    const sample = {
+      productId: "dr-shawl-03",
+      slug: "the-barati",
+      title: "The Barati",
+      subtitle: "Double-sided embroidery",
+      priceInr: 250000,
+      dimensions: '48" × 95"',
+      imageSrc: "/images/collection/page-04/img-01.jpg",
+      imageAlt: "The Barati",
+    };
+
+    act(() => {
+      expect(result.current.addItem(sample)).toEqual({ added: true });
+    });
+    act(() => {
+      expect(result.current.addItem(sample)).toEqual({
+        added: false,
+        reason: "already_in_bag",
+      });
+    });
+    expect(result.current.count).toBe(1);
+    expect(result.current.subtotalInr).toBe(250000);
+  });
+
+  it("matches collection, product detail, and bag routes", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+    expect(router.matchRoutes("/collection").map((m) => m.routeId)).toContain("/collection/");
+    expect(router.matchRoutes("/collection/the-barati").map((m) => m.routeId)).toContain(
+      "/collection/$slug",
+    );
+    expect(router.matchRoutes("/bag").map((m) => m.routeId)).toContain("/bag");
+  });
+
+  it("renders collection filters and updates displayed pieces", async () => {
+    const router = createRouter({
+      routeTree,
+      context: { queryClient: new QueryClient() },
+      history: createMemoryHistory({ initialEntries: ["/collection"] }),
+    });
+    await router.load();
+    render(<RouterProvider router={router} />);
+
+    expect(await screen.findByText("Showing 8 of 8 unique pieces")).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "Embroidered Pieces" }));
+    expect(screen.getByText("Showing 5 of 8 unique pieces")).toBeVisible();
+  });
+
+  it("renders The Barati editorial spotlight and verified credits", async () => {
+    const router = createRouter({
+      routeTree,
+      context: { queryClient: new QueryClient() },
+      history: createMemoryHistory({ initialEntries: ["/collection/the-barati"] }),
+    });
+    await router.load();
+    render(<RouterProvider router={router} />);
+
+    expect(
+      await screen.findByRole("heading", { name: "The Barati — Woven Embroidered Art Piece" }),
+    ).toBeVisible();
+    expect(screen.getAllByText(/Designed by Rajni Sharma/).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText(/Handcrafted by Jyoti Devi/).length).toBeGreaterThanOrEqual(1);
+    expect(
+      screen.getByRole("heading", {
+        name: "Two faces of one celebration, stitch by stitch.",
+      }),
+    ).toBeVisible();
+  });
+});

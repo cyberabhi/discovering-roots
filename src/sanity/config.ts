@@ -69,7 +69,11 @@ export const studioConfig = defineConfig({
         },
       },
       resolve: {
-        mainDocuments: [{ type: "visualPage", route: "/pages/:slug" }],
+        mainDocuments: [
+          { type: "visualPage", route: "/pages/:slug" },
+          { type: "shawl", route: "/collection/:slug" },
+          { type: "collection", route: "/collection" },
+        ],
       },
     }),
   ],

@@ -1,5 +1,7 @@
 import { useState } from "react";
-import { Menu, X } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import { Menu, ShoppingBag, X } from "lucide-react";
+import { useBag } from "@/lib/bag";
 
 const navItems = [
   { label: "The Story", href: "#story" },
@@ -14,14 +16,22 @@ interface SiteHeaderProps {
   brandName?: string;
   navigation?: { label: string; href: string }[];
   previewMode?: boolean;
+  /** Prefix `#section` links with `/` when rendered on secondary routes. */
+  homePrefix?: string;
 }
 
 export function SiteHeader({
   brandName = "Discovering Roots",
   navigation = navItems,
   previewMode = false,
+  homePrefix = "",
 }: SiteHeaderProps) {
   const [open, setOpen] = useState(false);
+  const { count } = useBag();
+
+  const resolveHref = (href: string) =>
+    href.startsWith("#") && homePrefix ? `${homePrefix}${href}` : href;
+
   return (
     <>
       {previewMode && (
@@ -40,35 +50,62 @@ export function SiteHeader({
         </div>
       )}
       <header
-        className={`fixed inset-x-0 z-50 border-b border-border bg-paper/85 backdrop-blur-sm ${previewMode ? "top-10" : "top-0"}`}
+        className={`fixed inset-x-0 z-50 border-b border-border bg-paper/90 backdrop-blur-sm ${previewMode ? "top-10" : "top-0"}`}
       >
         <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between px-5 md:px-10">
-          <a href="#top" className="font-display text-xl tracking-wide">
+          <Link to="/" className="font-display text-xl tracking-wide">
             {brandName}
-          </a>
-          <nav aria-label="Primary" className="hidden lg:block">
-            <ul className="flex gap-8">
+          </Link>
+          <nav aria-label="Primary" className="hidden lg:flex lg:items-center lg:gap-7">
+            <ul className="flex items-center gap-7">
               {navigation.map((n) => (
                 <li key={n.href}>
                   <a
-                    href={n.href}
+                    href={resolveHref(n.href)}
                     className="eyebrow !text-foreground/80 transition-colors hover:!text-foreground"
                   >
                     {n.label}
                   </a>
                 </li>
               ))}
+              <li>
+                <Link
+                  to="/collection"
+                  className="eyebrow !text-maroon transition-colors hover:!text-foreground"
+                >
+                  Collection
+                </Link>
+              </li>
             </ul>
+            <Link
+              to="/bag"
+              aria-label={`Shopping bag${count > 0 ? `, ${count} piece${count === 1 ? "" : "s"}` : ""}`}
+              className="inline-flex items-center gap-2 border border-border px-3 py-1.5 eyebrow !text-foreground transition-colors hover:border-foreground"
+            >
+              <ShoppingBag size={13} aria-hidden />
+              <span>Bag{count > 0 ? ` (${count})` : ""}</span>
+            </Link>
           </nav>
-          <button
-            className="lg:hidden p-2"
-            aria-expanded={open}
-            aria-controls="mobile-nav"
-            aria-label={open ? "Close menu" : "Open menu"}
-            onClick={() => setOpen((o) => !o)}
-          >
-            {open ? <X size={20} /> : <Menu size={20} />}
-          </button>
+
+          <div className="flex items-center gap-2 lg:hidden">
+            <Link
+              to="/bag"
+              aria-label={`Shopping bag${count > 0 ? `, ${count} piece${count === 1 ? "" : "s"}` : ""}`}
+              className="inline-flex items-center gap-1.5 border border-border px-2.5 py-1.5 text-xs text-foreground"
+            >
+              <ShoppingBag size={14} aria-hidden />
+              <span>{count}</span>
+            </Link>
+            <button
+              className="p-2"
+              aria-expanded={open}
+              aria-controls="mobile-nav"
+              aria-label={open ? "Close menu" : "Open menu"}
+              onClick={() => setOpen((o) => !o)}
+            >
+              {open ? <X size={20} /> : <Menu size={20} />}
+            </button>
+          </div>
         </div>
         {open && (
           <nav
@@ -80,7 +117,7 @@ export function SiteHeader({
               {navigation.map((n) => (
                 <li key={n.href}>
                   <a
-                    href={n.href}
+                    href={resolveHref(n.href)}
                     onClick={() => setOpen(false)}
                     className="block py-3 font-display text-2xl"
                   >
@@ -88,6 +125,24 @@ export function SiteHeader({
                   </a>
                 </li>
               ))}
+              <li>
+                <Link
+                  to="/collection"
+                  onClick={() => setOpen(false)}
+                  className="block py-3 font-display text-2xl text-maroon"
+                >
+                  The Collection
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/bag"
+                  onClick={() => setOpen(false)}
+                  className="block py-3 font-display text-2xl"
+                >
+                  Shopping Bag{count > 0 ? ` (${count})` : ""}
+                </Link>
+              </li>
             </ul>
           </nav>
         )}

@@ -638,6 +638,38 @@ export const siteSettingsSchema = defineType({
         }),
       ],
     }),
+    defineField({
+      name: "commerce",
+      title: "Collection and commerce notices",
+      type: "object",
+      group: "seo",
+      fields: [
+        defineField({
+          name: "inrCheckoutNotice",
+          title: "INR checkout disclosure",
+          type: "string",
+          initialValue: "All prices are listed and charged in INR.",
+        }),
+        defineField({
+          name: "internationalCustomsNotice",
+          title: "International customs and duties notice",
+          type: "text",
+          rows: 3,
+        }),
+        defineField({
+          name: "defaultCareInstructions",
+          title: "Default shawl care instructions",
+          type: "text",
+          rows: 3,
+        }),
+        defineField({
+          name: "defaultShippingSummary",
+          title: "Default shipping summary",
+          type: "text",
+          rows: 3,
+        }),
+      ],
+    }),
   ],
   preview: {
     select: { title: "brandName" },
@@ -764,25 +796,41 @@ export const artisanProfileSchema = defineType({
 
 export const shawlSchema = defineType({
   name: "shawl",
-  title: "Shawl or collection",
+  title: "Shawl",
   type: "document",
   groups: [
-    { name: "details", title: "Collection details", default: true },
+    { name: "details", title: "Editorial details", default: true },
+    { name: "commerce", title: "Catalogue & pricing" },
     { name: "craft", title: "Craft and provenance" },
-    { name: "people", title: "Artisans" },
+    { name: "people", title: "Artisans and designer" },
     { name: "editorial", title: "Publication and notes" },
   ],
   fields: [
     defineField({
+      name: "productId",
+      title: "Stable product ID",
+      type: "string",
+      group: "commerce",
+      description:
+        "Immutable SKU key linking this editorial record to transactional inventory (e.g. dr-shawl-01).",
+      validation: (Rule) => Rule.regex(/^[a-z0-9-]+$/, { name: "lowercase-hyphen" }),
+    }),
+    defineField({
       name: "title",
-      title: "Shawl or collection name",
+      title: "Shawl title",
       type: "string",
       group: "details",
       validation: (Rule) => Rule.required(),
     }),
     defineField({
+      name: "subtitle",
+      title: "Subtitle",
+      type: "string",
+      group: "details",
+    }),
+    defineField({
       name: "slug",
-      title: "Collection address",
+      title: "Stable shawl slug",
       type: "slug",
       group: "details",
       options: { source: "title" },
@@ -790,23 +838,53 @@ export const shawlSchema = defineType({
     }),
     defineField({
       name: "description",
-      title: "Description",
+      title: "Editorial description",
       type: "text",
-      rows: 5,
+      rows: 6,
       group: "details",
     }),
     defineField({
+      name: "priceInr",
+      title: "Price (INR)",
+      type: "number",
+      group: "commerce",
+      description: "Whole Indian Rupees (INR). Used only when mirrored/verified in commerce DB.",
+      validation: (Rule) => Rule.integer().min(0),
+    }),
+    defineField({
       name: "mainImage",
-      title: "Full shawl photograph",
+      title: "Main shawl photograph",
       type: "documentaryImage",
       group: "details",
     }),
     defineField({
       name: "gallery",
-      title: "Detail photographs",
+      title: "Gallery photographs",
       type: "array",
       group: "details",
       of: [defineArrayMember({ type: "documentaryImage" })],
+    }),
+    defineField({
+      name: "dimensions",
+      title: "Dimensions (display text)",
+      type: "string",
+      group: "commerce",
+    }),
+    defineField({
+      name: "dimensionsStructured",
+      title: "Dimensions with unit",
+      type: "object",
+      group: "commerce",
+      fields: [
+        defineField({ name: "width", title: "Width", type: "number" }),
+        defineField({ name: "height", title: "Length / Height", type: "number" }),
+        defineField({
+          name: "unit",
+          title: "Unit",
+          type: "string",
+          options: { list: ["in", "m", "cm"] },
+        }),
+      ],
     }),
     defineField({
       name: "materials",
@@ -816,16 +894,37 @@ export const shawlSchema = defineType({
       of: [defineArrayMember({ type: "string" })],
     }),
     defineField({
+      name: "colors",
+      title: "Colours",
+      type: "array",
+      group: "craft",
+      of: [defineArrayMember({ type: "string" })],
+    }),
+    defineField({
+      name: "weaveTechnique",
+      title: "Weave technique",
+      type: "string",
+      group: "craft",
+    }),
+    defineField({
+      name: "craftTechniqueRef",
+      title: "Craft technique reference",
+      type: "reference",
+      group: "craft",
+      to: [{ type: "craftTechnique" }],
+    }),
+    defineField({
+      name: "embroideryDetails",
+      title: "Embroidery details",
+      type: "text",
+      rows: 3,
+      group: "craft",
+    }),
+    defineField({
       name: "craftDetails",
       title: "Craft details (verified)",
       type: "text",
       rows: 4,
-      group: "craft",
-    }),
-    defineField({
-      name: "dimensions",
-      title: "Dimensions (if documented)",
-      type: "string",
       group: "craft",
     }),
     defineField({
@@ -843,6 +942,12 @@ export const shawlSchema = defineType({
       group: "craft",
     }),
     defineField({
+      name: "designerCredit",
+      title: "Designer attribution (verified)",
+      type: "string",
+      group: "people",
+    }),
+    defineField({
       name: "artisans",
       title: "Associated artisan profiles",
       type: "array",
@@ -850,8 +955,71 @@ export const shawlSchema = defineType({
       of: [defineArrayMember({ type: "reference", to: [{ type: "artisanProfile" }] })],
     }),
     defineField({
+      name: "collectionRef",
+      title: "Collection",
+      type: "reference",
+      group: "commerce",
+      to: [{ type: "collection" }],
+    }),
+    defineField({
+      name: "filterTags",
+      title: "Collection filters",
+      type: "object",
+      group: "commerce",
+      fields: [
+        defineField({ name: "naturalShades", title: "Natural Shades", type: "boolean" }),
+        defineField({ name: "twoToneWeaves", title: "Two-Tone Weaves", type: "boolean" }),
+        defineField({ name: "embroideredPieces", title: "Embroidered Pieces", type: "boolean" }),
+        defineField({ name: "chusMish", title: "Chus-Mish", type: "boolean" }),
+      ],
+    }),
+    defineField({
+      name: "careInstructions",
+      title: "Care instructions",
+      type: "text",
+      rows: 3,
+      group: "commerce",
+    }),
+    defineField({
+      name: "shippingInfo",
+      title: "Shipping information",
+      type: "text",
+      rows: 3,
+      group: "commerce",
+    }),
+    defineField({
+      name: "featured",
+      title: "Featured editorial spotlight",
+      type: "boolean",
+      initialValue: false,
+      group: "editorial",
+    }),
+    defineField({
+      name: "editorialAvailability",
+      title: "Editorial availability note",
+      type: "string",
+      initialValue: "availableForCatalogue",
+      group: "commerce",
+      description:
+        "Editorial visibility only. Live quantity-1 stock (available / reserved / sold) is enforced exclusively by the transactional commerce database.",
+      options: {
+        list: [
+          { title: "Available in catalogue", value: "availableForCatalogue" },
+          { title: "Exhibition archive only", value: "exhibitionOnly" },
+          { title: "Archived", value: "archived" },
+        ],
+      },
+    }),
+    defineField({
+      name: "needsOwnerConfirmation",
+      title: "Needs owner confirmation",
+      type: "boolean",
+      initialValue: false,
+      group: "editorial",
+    }),
+    defineField({
       name: "publicationStatus",
-      title: "Collection visibility",
+      title: "Website publication",
       type: "string",
       initialValue: "draft",
       group: "editorial",
@@ -872,10 +1040,17 @@ export const shawlSchema = defineType({
     }),
   ],
   preview: {
-    select: { title: "title", subtitle: "publicationStatus", media: "mainImage" },
-    prepare: ({ title, subtitle, media }) => ({
-      title: title ?? "Untitled collection",
-      subtitle,
+    select: {
+      title: "title",
+      subtitle: "publicationStatus",
+      priceInr: "priceInr",
+      media: "mainImage",
+    },
+    prepare: ({ title, subtitle, priceInr, media }) => ({
+      title: title ?? "Untitled shawl",
+      subtitle: [subtitle, typeof priceInr === "number" ? `INR ${priceInr}` : undefined]
+        .filter(Boolean)
+        .join(" · "),
       media,
     }),
   },
@@ -1130,6 +1305,141 @@ export const visualPageSchema = defineType({
   preview: { select: { title: "title", subtitle: "slug.current" } },
 });
 
+export const craftTechniqueSchema = defineType({
+  name: "craftTechnique",
+  title: "Craft technique",
+  type: "document",
+  fields: [
+    defineField({
+      name: "title",
+      title: "Technique name",
+      type: "string",
+      validation: (Rule) => Rule.required(),
+    }),
+    defineField({
+      name: "slug",
+      title: "Slug",
+      type: "slug",
+      options: { source: "title" },
+      validation: (Rule) => Rule.required(),
+    }),
+    defineField({ name: "region", title: "Region or lineage", type: "string" }),
+    defineField({ name: "summary", title: "Summary", type: "text", rows: 4 }),
+    defineField({ name: "body", title: "Detailed notes", type: "chapterBody" }),
+    defineField({ name: "heroImage", title: "Documentary image", type: "documentaryImage" }),
+    defineField({
+      name: "publicationStatus",
+      title: "Website publication",
+      type: "string",
+      initialValue: "draft",
+      options: {
+        list: [
+          { title: "Draft — hidden", value: "draft" },
+          { title: "Published", value: "published" },
+          { title: "Archived", value: "archived" },
+        ],
+      },
+    }),
+  ],
+  preview: { select: { title: "title", subtitle: "region", media: "heroImage" } },
+});
+
+export const collectionSchema = defineType({
+  name: "collection",
+  title: "Collection",
+  type: "document",
+  fields: [
+    defineField({
+      name: "title",
+      title: "Collection title",
+      type: "string",
+      validation: (Rule) => Rule.required(),
+    }),
+    defineField({
+      name: "slug",
+      title: "Slug",
+      type: "slug",
+      options: { source: "title" },
+      validation: (Rule) => Rule.required(),
+    }),
+    defineField({ name: "subtitle", title: "Subtitle", type: "string" }),
+    defineField({ name: "editorialIntro", title: "Editorial introduction", type: "text", rows: 4 }),
+    defineField({ name: "seasonOrEdition", title: "Edition label", type: "string" }),
+    defineField({ name: "heroImage", title: "Cover image", type: "documentaryImage" }),
+    defineField({
+      name: "shawls",
+      title: "Included shawls",
+      type: "array",
+      of: [defineArrayMember({ type: "reference", to: [{ type: "shawl" }] })],
+    }),
+    defineField({
+      name: "publicationStatus",
+      title: "Website publication",
+      type: "string",
+      initialValue: "draft",
+      options: {
+        list: [
+          { title: "Draft — hidden", value: "draft" },
+          { title: "Published", value: "published" },
+          { title: "Archived", value: "archived" },
+        ],
+      },
+    }),
+  ],
+  preview: { select: { title: "title", subtitle: "seasonOrEdition", media: "heroImage" } },
+});
+
+export const storySchema = defineType({
+  name: "story",
+  title: "Editorial story",
+  type: "document",
+  fields: [
+    defineField({
+      name: "title",
+      title: "Story title",
+      type: "string",
+      validation: (Rule) => Rule.required(),
+    }),
+    defineField({
+      name: "slug",
+      title: "Slug",
+      type: "slug",
+      options: { source: "title" },
+      validation: (Rule) => Rule.required(),
+    }),
+    defineField({ name: "eyebrow", title: "Eyebrow", type: "string" }),
+    defineField({ name: "summary", title: "Summary", type: "text", rows: 3 }),
+    defineField({ name: "body", title: "Story body", type: "chapterBody" }),
+    defineField({ name: "coverImage", title: "Cover image", type: "documentaryImage" }),
+    defineField({
+      name: "relatedArtisans",
+      title: "Related artisans",
+      type: "array",
+      of: [defineArrayMember({ type: "reference", to: [{ type: "artisanProfile" }] })],
+    }),
+    defineField({
+      name: "relatedShawls",
+      title: "Related shawls",
+      type: "array",
+      of: [defineArrayMember({ type: "reference", to: [{ type: "shawl" }] })],
+    }),
+    defineField({
+      name: "publicationStatus",
+      title: "Website publication",
+      type: "string",
+      initialValue: "draft",
+      options: {
+        list: [
+          { title: "Draft — hidden", value: "draft" },
+          { title: "Published", value: "published" },
+          { title: "Archived", value: "archived" },
+        ],
+      },
+    }),
+  ],
+  preview: { select: { title: "title", subtitle: "eyebrow", media: "coverImage" } },
+});
+
 export const schemaTypes = [
   documentaryImage,
   mediaEmbed,
@@ -1138,6 +1448,9 @@ export const schemaTypes = [
   journeyChapterSchema,
   artisanProfileSchema,
   shawlSchema,
+  craftTechniqueSchema,
+  collectionSchema,
+  storySchema,
   documentaryMediaSchema,
   visualPageSchema,
 ];

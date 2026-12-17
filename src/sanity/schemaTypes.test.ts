@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { CHAPTERS_QUERY, FEATURED_SHAWL_QUERY, SETTINGS_QUERY } from "@/lib/sanity/queries";
+import {
+  CHAPTERS_QUERY,
+  COLLECTION_PAGE_QUERY,
+  COLLECTION_SHAWLS_QUERY,
+  FEATURED_SHAWL_QUERY,
+  SETTINGS_QUERY,
+  SHAWL_BY_SLUG_QUERY,
+} from "@/lib/sanity/queries";
 import {
   JOURNEY_STEPS,
   journeyChapterId,
@@ -12,10 +19,13 @@ import { hasEditorialWriteAccess } from "./access";
 import { PUBLISHING_QUEUE_FILTER, PUBLISHING_QUEUE_TYPES } from "./structure";
 import {
   artisanProfileSchema,
+  collectionSchema,
+  craftTechniqueSchema,
   documentaryMediaSchema,
   journeyChapterSchema,
   siteSettingsSchema,
   shawlSchema,
+  storySchema,
   studioSchemaNames,
   visualPageSchema,
 } from "./schemaTypes";
@@ -30,6 +40,9 @@ describe("Sanity Studio schemas", () => {
       "journeyChapter",
       "artisanProfile",
       "shawl",
+      "craftTechnique",
+      "collection",
+      "story",
       "documentaryMedia",
       "visualPage",
     ]);
@@ -42,6 +55,9 @@ describe("Sanity Studio schemas", () => {
     const settingsFields = siteSettingsSchema.fields.map(({ name }) => name);
     const shawlFields = shawlSchema.fields.map(({ name }) => name);
     const pageFields = visualPageSchema.fields.map(({ name }) => name);
+    const craftFields = craftTechniqueSchema.fields.map(({ name }) => name);
+    const collectionFields = collectionSchema.fields.map(({ name }) => name);
+    const storyFields = storySchema.fields.map(({ name }) => name);
 
     expect(journeyFields).toEqual(
       expect.arrayContaining([
@@ -71,6 +87,7 @@ describe("Sanity Studio schemas", () => {
         "preservationCta",
         "footer",
         "seo",
+        "commerce",
       ]),
     );
     expect(
@@ -81,7 +98,31 @@ describe("Sanity Studio schemas", () => {
       group: "hero",
     });
     expect(shawlFields).toEqual(
-      expect.arrayContaining(["materials", "provenance", "artisans", "publicationStatus"]),
+      expect.arrayContaining([
+        "productId",
+        "subtitle",
+        "priceInr",
+        "dimensionsStructured",
+        "materials",
+        "colors",
+        "weaveTechnique",
+        "embroideryDetails",
+        "designerCredit",
+        "careInstructions",
+        "shippingInfo",
+        "featured",
+        "editorialAvailability",
+        "provenance",
+        "artisans",
+        "publicationStatus",
+      ]),
+    );
+    expect(craftFields).toEqual(expect.arrayContaining(["title", "slug", "publicationStatus"]));
+    expect(collectionFields).toEqual(
+      expect.arrayContaining(["title", "slug", "shawls", "publicationStatus"]),
+    );
+    expect(storyFields).toEqual(
+      expect.arrayContaining(["title", "slug", "body", "publicationStatus"]),
     );
     expect(pageFields).toEqual(expect.arrayContaining(["slug", "pageConfig", "seo"]));
   });
@@ -150,6 +191,9 @@ describe("Sanity Studio schemas", () => {
       "journeyChapter",
       "artisanProfile",
       "shawl",
+      "collection",
+      "craftTechnique",
+      "story",
       "documentaryMedia",
       "visualPage",
     ]);
@@ -220,6 +264,12 @@ describe("Sanity Studio schemas", () => {
     expect(CHAPTERS_QUERY).toContain('"quote": select(quoteConsent == true => quote)');
     expect(FEATURED_SHAWL_QUERY).toContain('publicationStatus == "published"');
     expect(FEATURED_SHAWL_QUERY).toContain("$preview == true");
+    expect(COLLECTION_PAGE_QUERY).toContain('publicationStatus == "published"');
+    expect(COLLECTION_PAGE_QUERY).toContain("$preview == true");
+    expect(COLLECTION_SHAWLS_QUERY).toContain('publicationStatus == "published"');
+    expect(COLLECTION_SHAWLS_QUERY).toContain("$preview == true");
+    expect(SHAWL_BY_SLUG_QUERY).toContain('publicationStatus == "published"');
+    expect(SHAWL_BY_SLUG_QUERY).toContain("$preview == true");
     expect(SETTINGS_QUERY).toContain("journeyCanvasBackground{ asset, alt, caption, credit }");
   });
 });

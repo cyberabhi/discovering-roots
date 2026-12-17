@@ -109,6 +109,7 @@ describe("Puck visual-page data", () => {
   it("renders the selected heading typography with predefined classes", () => {
     const config = createVisualPageConfig([], [], [], []);
     const rendered = config.components.TextImage.render({
+      id: "text-image-test",
       heading: "A story shaped by hand",
       headingSize: "large",
       headingWeight: "semibold",
@@ -118,6 +119,12 @@ describe("Puck visual-page data", () => {
       imageAlt: "Documentary image",
       caption: "",
       imageSide: "right",
+      puck: {
+        isEditing: false,
+        dragRef: null,
+        metadata: {},
+        renderDropZone: () => null,
+      },
     });
 
     expect(renderToStaticMarkup(rendered)).toContain(

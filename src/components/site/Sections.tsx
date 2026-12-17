@@ -427,6 +427,15 @@ export function ShawlDetailGallery({ shawl }: { shawl: ShawlView | null }) {
                 )}
               </dl>
             )}
+            <div className="mt-8 border-t border-border pt-6">
+              <p className="eyebrow text-muted-foreground">One-of-one Basohali editions</p>
+              <a
+                href="/collection"
+                className="mt-3 inline-flex items-center gap-3 border border-slate bg-slate px-5 py-2.5 eyebrow !text-paper transition-opacity hover:opacity-90"
+              >
+                Explore the Shawl Collection <span aria-hidden>→</span>
+              </a>
+            </div>
           </div>
           <figure className="md:col-span-8 md:row-span-2">
             <MediaSlot

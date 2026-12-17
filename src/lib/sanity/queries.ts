@@ -38,6 +38,75 @@ export const ARTISANS_QUERY = `*[_type == "artisanProfile" && consentStatus == "
   quoteConsent, consentStatus, publicationStatus, credit
 }`;
 
+export const COLLECTION_PAGE_QUERY = `*[_type == "collection" && ($preview == true || publicationStatus == "published")] | order(_createdAt asc)[0]{
+  _id,
+  title,
+  subtitle,
+  editorialIntro,
+  seasonOrEdition,
+  heroImage${IMAGE}
+}`;
+
+export const COLLECTION_SHAWLS_QUERY = `*[_type == "shawl" && ($preview == true || publicationStatus == "published") && defined(slug.current)] | order(featured desc, _createdAt asc){
+  _id,
+  productId,
+  title,
+  subtitle,
+  "slug": slug.current,
+  description,
+  priceInr,
+  dimensions,
+  dimensionsStructured,
+  materials,
+  colors,
+  weaveTechnique,
+  embroideryDetails,
+  designerCredit,
+  careInstructions,
+  shippingInfo,
+  featured,
+  editorialAvailability,
+  needsOwnerConfirmation,
+  publicationStatus,
+  editorialNotes,
+  filterTags,
+  mainImage${IMAGE},
+  gallery[]${IMAGE},
+  "artisans": artisans[]->[_type == "artisanProfile" && consentStatus == "granted" && ($preview == true || publicationStatus == "published")]{
+    _id, displayName, role, location
+  }
+}`;
+
+export const SHAWL_BY_SLUG_QUERY = `*[_type == "shawl" && slug.current == $slug && ($preview == true || publicationStatus == "published")][0]{
+  _id,
+  productId,
+  title,
+  subtitle,
+  "slug": slug.current,
+  description,
+  priceInr,
+  dimensions,
+  dimensionsStructured,
+  materials,
+  colors,
+  weaveTechnique,
+  embroideryDetails,
+  designerCredit,
+  careInstructions,
+  shippingInfo,
+  featured,
+  editorialAvailability,
+  needsOwnerConfirmation,
+  publicationStatus,
+  editorialNotes,
+  filterTags,
+  mainImage${IMAGE},
+  gallery[]${IMAGE},
+  "artisans": artisans[]->[_type == "artisanProfile" && consentStatus == "granted" && ($preview == true || publicationStatus == "published")]{
+    _id, displayName, role, location
+  }
+}`;
+
 export const HOMEPAGE_QUERY = `{
   "chapters": ${CHAPTERS_QUERY},
   "settings": ${SETTINGS_QUERY},

@@ -226,10 +226,11 @@ describe("homepage content integration", () => {
     expect(screen.getByText("CMS story 1")).toBeVisible();
     expect(screen.getByText("CMS shawl description")).toBeVisible();
     expect(screen.getByRole("heading", { name: "Featured shawl" })).toBeVisible();
-    expect(screen.getAllByRole("img", { name: "CMS shawl" })).toHaveLength(2);
+    expect(screen.getAllByAltText("CMS shawl")).toHaveLength(2);
     expect(screen.getByRole("img", { name: "CMS landscape" })).toBeVisible();
     expect(screen.getAllByRole("img", { name: "Portrait of CMS Artisan" })).toHaveLength(2);
-    expect(screen.getAllByText("CMS Artisan — Weaver")).toHaveLength(2);
+    expect(screen.getByText("CMS Artisan — Weaver")).toBeVisible();
+    expect(screen.getAllByText("CMS Artisan").length).toBeGreaterThanOrEqual(1);
     expect(screen.getByText("CMS detail caption")).toBeVisible();
     expect(screen.getByText("CMS preservation statement")).toBeVisible();
     expect(screen.getByText("CMS footer text")).toBeVisible();

@@ -10,7 +10,10 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as BagRouteImport } from './routes/bag'
 import { Route as StudioRouteRouteImport } from './routes/studio/route'
+import { Route as CollectionIndexRouteImport } from './routes/collection/index'
+import { Route as CollectionSlugRouteImport } from './routes/collection/$slug'
 import { Route as PagesSlugRouteImport } from './routes/pages/$slug'
 import { Route as StudioIndexRouteImport } from './routes/studio/index'
 import { Route as StudioSplatRouteImport } from './routes/studio/$'
@@ -22,9 +25,24 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BagRoute = BagRouteImport.update({
+  id: '/bag',
+  path: '/bag',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const StudioRouteRoute = StudioRouteRouteImport.update({
   id: '/studio',
   path: '/studio',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CollectionIndexRoute = CollectionIndexRouteImport.update({
+  id: '/collection/',
+  path: '/collection/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CollectionSlugRoute = CollectionSlugRouteImport.update({
+  id: '/collection/$slug',
+  path: '/collection/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PagesSlugRoute = PagesSlugRouteImport.update({
@@ -56,16 +74,22 @@ const ApiPreviewEnableRoute = ApiPreviewEnableRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/studio': typeof StudioRouteRouteWithChildren
+  '/bag': typeof BagRoute
+  '/collection/$slug': typeof CollectionSlugRoute
   '/pages/$slug': typeof PagesSlugRoute
   '/studio/$': typeof StudioSplatRoute
+  '/collection/': typeof CollectionIndexRoute
   '/studio/': typeof StudioIndexRoute
   '/api/preview/disable': typeof ApiPreviewDisableRoute
   '/api/preview/enable': typeof ApiPreviewEnableRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/bag': typeof BagRoute
+  '/collection/$slug': typeof CollectionSlugRoute
   '/pages/$slug': typeof PagesSlugRoute
   '/studio/$': typeof StudioSplatRoute
+  '/collection': typeof CollectionIndexRoute
   '/studio': typeof StudioIndexRoute
   '/api/preview/disable': typeof ApiPreviewDisableRoute
   '/api/preview/enable': typeof ApiPreviewEnableRoute
@@ -74,8 +98,11 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/studio': typeof StudioRouteRouteWithChildren
+  '/bag': typeof BagRoute
+  '/collection/$slug': typeof CollectionSlugRoute
   '/pages/$slug': typeof PagesSlugRoute
   '/studio/$': typeof StudioSplatRoute
+  '/collection/': typeof CollectionIndexRoute
   '/studio/': typeof StudioIndexRoute
   '/api/preview/disable': typeof ApiPreviewDisableRoute
   '/api/preview/enable': typeof ApiPreviewEnableRoute
@@ -85,16 +112,22 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/studio'
+    | '/bag'
+    | '/collection/$slug'
     | '/pages/$slug'
     | '/studio/$'
+    | '/collection/'
     | '/studio/'
     | '/api/preview/disable'
     | '/api/preview/enable'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/bag'
+    | '/collection/$slug'
     | '/pages/$slug'
     | '/studio/$'
+    | '/collection'
     | '/studio'
     | '/api/preview/disable'
     | '/api/preview/enable'
@@ -102,8 +135,11 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/studio'
+    | '/bag'
+    | '/collection/$slug'
     | '/pages/$slug'
     | '/studio/$'
+    | '/collection/'
     | '/studio/'
     | '/api/preview/disable'
     | '/api/preview/enable'
@@ -112,7 +148,10 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   StudioRouteRoute: typeof StudioRouteRouteWithChildren
+  BagRoute: typeof BagRoute
+  CollectionSlugRoute: typeof CollectionSlugRoute
   PagesSlugRoute: typeof PagesSlugRoute
+  CollectionIndexRoute: typeof CollectionIndexRoute
   ApiPreviewDisableRoute: typeof ApiPreviewDisableRoute
   ApiPreviewEnableRoute: typeof ApiPreviewEnableRoute
 }
@@ -126,11 +165,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/bag': {
+      id: '/bag'
+      path: '/bag'
+      fullPath: '/bag'
+      preLoaderRoute: typeof BagRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/studio': {
       id: '/studio'
       path: '/studio'
       fullPath: '/studio'
       preLoaderRoute: typeof StudioRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/collection/': {
+      id: '/collection/'
+      path: '/collection'
+      fullPath: '/collection/'
+      preLoaderRoute: typeof CollectionIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/collection/$slug': {
+      id: '/collection/$slug'
+      path: '/collection/$slug'
+      fullPath: '/collection/$slug'
+      preLoaderRoute: typeof CollectionSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/pages/$slug': {
@@ -188,7 +248,10 @@ const StudioRouteRouteWithChildren = StudioRouteRoute._addFileChildren(
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   StudioRouteRoute: StudioRouteRouteWithChildren,
+  BagRoute: BagRoute,
+  CollectionSlugRoute: CollectionSlugRoute,
   PagesSlugRoute: PagesSlugRoute,
+  CollectionIndexRoute: CollectionIndexRoute,
   ApiPreviewDisableRoute: ApiPreviewDisableRoute,
   ApiPreviewEnableRoute: ApiPreviewEnableRoute,
 }
