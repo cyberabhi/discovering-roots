@@ -110,7 +110,11 @@ function Index() {
           artisans={content.artisans}
           previewMode={content.preview}
         />
-        <ShawlDetailGallery shawl={content.shawl} />
+        <ShawlDetailGallery
+          shawl={content.shawl}
+          collectionShawls={content.collectionShawls}
+          previewMode={content.preview}
+        />
         <PreservationSection cta={content.settings.cta} />
       </main>
       <SiteFooter brandName={content.settings.brandName} footerText={content.settings.footerText} />

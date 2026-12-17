@@ -321,4 +321,64 @@ describe("homepage content integration", () => {
 
     expect(screen.getByText("Replace · Image")).toBeInTheDocument();
   });
+
+  it("unifies Collection and Authenticity in the header and shows published Sanity shawls with inline expansion", async () => {
+    const publishedShawls = Array.from({ length: 5 }, (_, index) => ({
+      _id: `shawl-${index + 1}`,
+      productId: `dr-shawl-0${index + 1}`,
+      title: `Published Shawl ${index + 1}`,
+      slug: `published-shawl-${index + 1}`,
+      priceInr: 65000 + index * 5000,
+      dimensions: '48" × 90"',
+      weaveTechnique: "Chus-Mish",
+      colors: ["Natural Beige"],
+      featured: index === 0,
+      publicationStatus: "published" as const,
+      mainImage: {
+        asset: { _ref: `image-shawl${index + 1}-800x1000-jpg` },
+        alt: `Published Shawl ${index + 1} photo`,
+      },
+    }));
+    const draftShawl = {
+      _id: "shawl-draft",
+      productId: "dr-shawl-draft",
+      title: "Hidden Draft Shawl",
+      slug: "hidden-draft-shawl",
+      priceInr: 99000,
+      publicationStatus: "draft" as const,
+    };
+
+    const content = await loadSiteContent({
+      env: configuredEnv,
+      fetchHomepage: async () => ({
+        chapters: completeChapters(),
+        settings: {
+          navigation: [
+            { label: "The Craft", href: "#craft" },
+            { label: "Authenticity", href: "#authenticity" },
+          ],
+        },
+        shawl: null,
+        collectionShawls: [...publishedShawls, draftShawl],
+      }),
+    });
+
+    await renderHomepage(content);
+
+    const collectionNavLinks = screen.getAllByRole("link", { name: "Collection" });
+    expect(collectionNavLinks[0]).toHaveAttribute("href", "#authenticity");
+    expect(screen.queryByRole("link", { name: "Authenticity" })).not.toBeInTheDocument();
+
+    expect(screen.queryByText("Hidden Draft Shawl")).not.toBeInTheDocument();
+    expect(screen.getByText("Published Shawl 1")).toBeVisible();
+    expect(screen.getByText("Published Shawl 4")).toBeVisible();
+    expect(screen.queryByText("Published Shawl 5")).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Expand all 5 pieces" }));
+    expect(screen.getByText("Published Shawl 5")).toBeVisible();
+    expect(screen.getByRole("link", { name: /Explore Full Collection/i })).toHaveAttribute(
+      "href",
+      "/collection",
+    );
+  });
 });

@@ -8,7 +8,7 @@ const navItems = [
   { label: "The Origin", href: "#origin" },
   { label: "The Craft", href: "#craft" },
   { label: "The Artisans", href: "#artisans" },
-  { label: "Authenticity", href: "#authenticity" },
+  { label: "Collection", href: "#authenticity" },
   { label: "Support", href: "#support" },
 ];
 
@@ -68,14 +68,6 @@ export function SiteHeader({
                   </a>
                 </li>
               ))}
-              <li>
-                <Link
-                  to="/collection"
-                  className="eyebrow !text-maroon transition-colors hover:!text-foreground"
-                >
-                  Collection
-                </Link>
-              </li>
             </ul>
             <Link
               to="/bag"
@@ -125,15 +117,6 @@ export function SiteHeader({
                   </a>
                 </li>
               ))}
-              <li>
-                <Link
-                  to="/collection"
-                  onClick={() => setOpen(false)}
-                  className="block py-3 font-display text-2xl text-maroon"
-                >
-                  The Collection
-                </Link>
-              </li>
               <li>
                 <Link
                   to="/bag"

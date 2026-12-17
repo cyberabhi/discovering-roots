@@ -18,7 +18,10 @@ function loadEnvFile(filePath) {
     const eq = trimmed.indexOf("=");
     if (eq === -1) continue;
     const key = trimmed.slice(0, eq).trim();
-    const val = trimmed.slice(eq + 1).trim().replace(/^['"]|['"]$/g, "");
+    const val = trimmed
+      .slice(eq + 1)
+      .trim()
+      .replace(/^['"]|['"]$/g, "");
     if (!process.env[key]) process.env[key] = val;
   }
 }
@@ -146,7 +149,7 @@ const SETTINGS_DEFAULTS = {
     { _key: "nav-origin", label: "The Origin", href: "#origin" },
     { _key: "nav-craft", label: "The Craft", href: "#craft" },
     { _key: "nav-artisans", label: "The Artisans", href: "#artisans" },
-    { _key: "nav-authenticity", label: "Authenticity", href: "#authenticity" },
+    { _key: "nav-authenticity", label: "Collection", href: "#authenticity" },
     { _key: "nav-support", label: "Support", href: "#support" },
   ],
   preservationCta: {
@@ -186,10 +189,10 @@ async function main() {
   for (const step of JOURNEY_SEED) {
     const publishedId = `journeyChapter-${String(step.number).padStart(2, "0")}`;
     const draftId = `drafts.${publishedId}`;
-    const existing = await client.fetch(
-      `*[_id in [$publishedId, $draftId]][0]{ _id }`,
-      { publishedId, draftId },
-    );
+    const existing = await client.fetch(`*[_id in [$publishedId, $draftId]][0]{ _id }`, {
+      publishedId,
+      draftId,
+    });
 
     const chapterDefaults = {
       stepNumber: step.number,

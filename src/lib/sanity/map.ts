@@ -5,9 +5,11 @@ import type {
   ArtisanView,
   CmsArtisan,
   CmsChapter,
+  CmsHomepageShawl,
   CmsImage,
   CmsSettings,
   CmsShawl,
+  HomepageShawlCard,
   ShawlView,
   SiteSettingsView,
   ViewImage,
@@ -144,8 +146,8 @@ export function mapChapter(c: CmsChapter, urlFor: UrlFor, preview = false): Chap
     .map((a) => mapArtisanPortrait(a, urlFor, preview))
     .find(Boolean);
   const audioUrl = safeMediaUrl(c.audio?.fileUrl) ?? safeMediaUrl(c.audio?.externalUrl);
-  const mediaImages = [hero, secondary].filter(
-    (img): img is ViewImage & { src: string } => Boolean(img?.src),
+  const mediaImages = [hero, secondary].filter((img): img is ViewImage & { src: string } =>
+    Boolean(img?.src),
   );
   return {
     id: s(c.slug) ?? fallback.id,
@@ -201,9 +203,16 @@ export function mapSettings(raw: CmsSettings | null | undefined, urlFor: UrlFor)
   const href =
     safeLink(cta?.buttonHref, true) ??
     (email ? `mailto:${email}?subject=Becoming%20a%20Patron%20of%20the%20Craft` : d.cta.buttonHref);
-  const nav = (raw.navigation ?? []).flatMap((n) =>
-    s(n.label) && safeLink(n.href) ? [{ label: s(n.label)!, href: safeLink(n.href)! }] : [],
-  );
+  const nav = (raw.navigation ?? []).flatMap((n) => {
+    const rawLabel = s(n.label);
+    const href = safeLink(n.href);
+    if (!rawLabel || !href) return [];
+    const label =
+      href === "#authenticity" && rawLabel.toLowerCase() === "authenticity"
+        ? "Collection"
+        : rawLabel;
+    return [{ label, href }];
+  });
   return {
     brandName: s(raw.brandName) ?? d.brandName,
     tagline: s(raw.tagline) ?? d.tagline,
@@ -282,4 +291,30 @@ export function mapShawl(raw: CmsShawl | null | undefined, urlFor: UrlFor): Shaw
     provenance: s(raw.provenance),
     provenanceVerified: raw.provenanceVerified === true,
   };
+}
+
+export function mapHomepageShawls(
+  rawList: (CmsHomepageShawl | null)[] | null | undefined,
+  urlFor: UrlFor,
+  preview = false,
+): HomepageShawlCard[] {
+  return (rawList ?? []).flatMap((item) => {
+    if (!item || !s(item.title) || !s(item.slug)) return [];
+    if (!preview && item.publicationStatus && item.publicationStatus !== "published") return [];
+    return [
+      {
+        id: s(item.productId) ?? s(item._id) ?? s(item.slug)!,
+        slug: item.slug!.trim(),
+        title: item.title!.trim(),
+        subtitle: s(item.subtitle),
+        priceInr: typeof item.priceInr === "number" ? item.priceInr : undefined,
+        dimensions: s(item.dimensions),
+        weaveTechnique: s(item.weaveTechnique),
+        colors: item.colors?.filter(Boolean) ?? [],
+        featured: item.featured === true,
+        isDraft: item.publicationStatus !== "published",
+        mainImage: mapImage(item.mainImage, urlFor, `${item.title!.trim()} — full shawl`, 900),
+      },
+    ];
+  });
 }

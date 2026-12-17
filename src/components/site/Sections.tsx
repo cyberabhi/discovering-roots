@@ -1,7 +1,14 @@
 import { useEffect, useRef, useState } from "react";
+import { Link } from "@tanstack/react-router";
 import { ChevronLeft, ChevronRight, Pause, Play, X } from "lucide-react";
 import { chapters, type Chapter } from "@/data/chapters";
-import type { ArtisanView, ShawlView, SiteSettingsView } from "@/lib/sanity/types";
+import { formatInr } from "@/lib/format";
+import type {
+  ArtisanView,
+  HomepageShawlCard,
+  ShawlView,
+  SiteSettingsView,
+} from "@/lib/sanity/types";
 import { cn } from "@/lib/utils";
 import { MediaSlot } from "./MediaSlot";
 
@@ -378,12 +385,138 @@ export function ArtisansSection({
   );
 }
 
-export function ShawlDetailGallery({ shawl }: { shawl: ShawlView | null }) {
+export function ShawlDetailGallery({
+  shawl,
+  collectionShawls = [],
+  previewMode = false,
+}: {
+  shawl: ShawlView | null;
+  collectionShawls?: HomepageShawlCard[] | undefined;
+  previewMode?: boolean;
+}) {
+  const [expanded, setExpanded] = useState(false);
   const detailLabels = [
     ["Fringe detail", "Placeholder for macro of hand-finished fringe"],
     ["Embroidery macro", "Placeholder for macro of hand embroidery"],
     ["Weave texture", "Placeholder for tactile weave texture crop"],
   ] as const;
+
+  const hasPublishedCollection = collectionShawls.length > 0;
+  const visibleShawls = expanded ? collectionShawls : collectionShawls.slice(0, 4);
+  const hasMoreInline = collectionShawls.length > 4;
+
+  if (hasPublishedCollection) {
+    return (
+      <section
+        id="authenticity"
+        aria-labelledby="shawl-title"
+        className="border-t border-border bg-cashmere/40"
+      >
+        <div className="mx-auto max-w-[1440px] px-5 py-12 md:px-10 md:py-16">
+          <div className="grid gap-8 md:grid-cols-12 md:items-end">
+            <div className="md:col-span-6">
+              <p className="eyebrow text-maroon">Collection &amp; Authenticity · Basohali</p>
+              <h2 id="shawl-title" className="mt-4 text-4xl leading-tight md:text-5xl">
+                {shawl?.title ?? "Authentic Pashmina, woven one piece at a time."}
+              </h2>
+            </div>
+            <div className="md:col-span-5 md:col-start-8">
+              <p className="leading-relaxed text-muted-foreground">
+                {shawl?.provenance ??
+                  shawl?.description ??
+                  "Each shawl is hand-spun, handwoven, and issued as a single verified one-of-one edition with documented craft provenance."}
+              </p>
+            </div>
+          </div>
+
+          <div className="mt-10 grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 lg:grid-cols-4 lg:gap-x-7">
+            {visibleShawls.map((item) => (
+              <article key={item.id} className="group flex flex-col">
+                <Link
+                  to="/collection/$slug"
+                  params={{ slug: item.slug }}
+                  search={previewMode ? { preview: 1 } : {}}
+                  className="block focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4"
+                >
+                  <div className="relative aspect-[3/4] overflow-hidden border border-border bg-paper">
+                    {item.mainImage?.src ? (
+                      <img
+                        src={item.mainImage.src}
+                        alt={item.mainImage.alt}
+                        loading="lazy"
+                        className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+                      />
+                    ) : (
+                      <div className="flex h-full items-center justify-center p-4 text-center text-xs text-muted-foreground">
+                        {item.title}
+                      </div>
+                    )}
+                    <div className="absolute left-2.5 top-2.5 flex flex-wrap gap-1.5">
+                      <span className="border border-paper/30 bg-paper/90 px-2 py-0.5 text-[0.65rem] uppercase tracking-[0.16em] text-slate backdrop-blur-sm">
+                        1 of 1
+                      </span>
+                      {item.isDraft && (
+                        <span className="border border-brass/50 bg-cashmere/95 px-2 py-0.5 text-[0.65rem] uppercase tracking-[0.14em] text-slate">
+                          Draft
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                  <div className="mt-3.5 space-y-1">
+                    <div className="flex flex-wrap items-baseline justify-between gap-2">
+                      <p className="eyebrow text-muted-foreground">
+                        {item.weaveTechnique ?? "Handwoven Pashmina"}
+                      </p>
+                      {typeof item.priceInr === "number" && (
+                        <p className="font-sans text-sm font-medium text-foreground">
+                          {formatInr(item.priceInr)}
+                        </p>
+                      )}
+                    </div>
+                    <h3 className="font-display text-xl leading-snug text-foreground">
+                      {item.title}
+                    </h3>
+                    {(item.dimensions || item.colors.length > 0) && (
+                      <p className="text-xs text-muted-foreground">
+                        {[item.dimensions, item.colors.slice(0, 2).join(" & ")]
+                          .filter(Boolean)
+                          .join(" · ")}
+                      </p>
+                    )}
+                  </div>
+                </Link>
+              </article>
+            ))}
+          </div>
+
+          <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-border pt-6">
+            <div className="flex flex-wrap items-center gap-4">
+              {hasMoreInline && (
+                <button
+                  type="button"
+                  onClick={() => setExpanded((prev) => !prev)}
+                  className="border border-slate px-5 py-2.5 eyebrow !text-slate transition-colors hover:bg-cashmere"
+                >
+                  {expanded ? "Show fewer pieces" : `Expand all ${collectionShawls.length} pieces`}
+                </button>
+              )}
+              <Link
+                to="/collection"
+                search={previewMode ? { preview: 1 } : {}}
+                className="inline-flex items-center gap-3 border border-slate bg-slate px-5 py-2.5 eyebrow !text-paper transition-opacity hover:opacity-90"
+              >
+                <span>Explore Full Collection</span>
+                <span aria-hidden>→</span>
+              </Link>
+            </div>
+            <p className="text-xs text-muted-foreground">
+              Showing {visibleShawls.length} of {collectionShawls.length} published editions
+            </p>
+          </div>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section
@@ -392,84 +525,112 @@ export function ShawlDetailGallery({ shawl }: { shawl: ShawlView | null }) {
       className="border-t border-border bg-cashmere/40"
     >
       <div className="mx-auto max-w-[1440px] px-5 py-12 md:px-10 md:py-16">
-        <div className="grid gap-6 md:grid-cols-12">
-          <div className="md:col-span-4">
-            <p className="eyebrow">Authenticity · The finished shawl</p>
-            <h2 id="shawl-title" className="mt-4 text-4xl leading-tight md:text-5xl">
-              {shawl?.title ?? "The cloth, complete."}
-            </h2>
-            <p className="mt-6 leading-relaxed text-muted-foreground">
-              {shawl?.description ??
-                shawl?.provenance ??
-                "Provenance note (draft): each piece documented here will be accompanied by the chapters and people behind it. Verified details to be added per piece."}
-            </p>
-            {shawl && (shawl.materials.length > 0 || shawl.dimensions || shawl.provenance) && (
-              <dl className="mt-5 space-y-2 text-sm text-muted-foreground">
-                {shawl.materials.length > 0 && (
-                  <div>
-                    <dt className="inline font-medium text-foreground">Materials: </dt>
-                    <dd className="inline">{shawl.materials.join(", ")}</dd>
-                  </div>
-                )}
-                {shawl.dimensions && (
-                  <div>
-                    <dt className="inline font-medium text-foreground">Dimensions: </dt>
-                    <dd className="inline">{shawl.dimensions}</dd>
-                  </div>
-                )}
-                {shawl.provenance && (
-                  <div>
-                    <dt className="inline font-medium text-foreground">
-                      Provenance{shawl.provenanceVerified ? " · verified" : ""}:{" "}
-                    </dt>
-                    <dd className="inline">{shawl.provenance}</dd>
-                  </div>
-                )}
-              </dl>
-            )}
-            <div className="mt-8 border-t border-border pt-6">
-              <p className="eyebrow text-muted-foreground">One-of-one Basohali editions</p>
-              <a
-                href="/collection"
-                className="mt-3 inline-flex items-center gap-3 border border-slate bg-slate px-5 py-2.5 eyebrow !text-paper transition-opacity hover:opacity-90"
-              >
-                Explore the Shawl Collection <span aria-hidden>→</span>
-              </a>
+        {shawl ? (
+          <div className="grid gap-6 md:grid-cols-12">
+            <div className="md:col-span-4">
+              <p className="eyebrow text-maroon">Collection &amp; Authenticity</p>
+              <h2 id="shawl-title" className="mt-4 text-4xl leading-tight md:text-5xl">
+                {shawl.title}
+              </h2>
+              <p className="mt-6 leading-relaxed text-muted-foreground">
+                {shawl.description ??
+                  shawl.provenance ??
+                  "Each piece documented here is accompanied by the chapters and artisans behind it."}
+              </p>
+              {(shawl.materials.length > 0 || shawl.dimensions || shawl.provenance) && (
+                <dl className="mt-5 space-y-2 text-sm text-muted-foreground">
+                  {shawl.materials.length > 0 && (
+                    <div>
+                      <dt className="inline font-medium text-foreground">Materials: </dt>
+                      <dd className="inline">{shawl.materials.join(", ")}</dd>
+                    </div>
+                  )}
+                  {shawl.dimensions && (
+                    <div>
+                      <dt className="inline font-medium text-foreground">Dimensions: </dt>
+                      <dd className="inline">{shawl.dimensions}</dd>
+                    </div>
+                  )}
+                  {shawl.provenance && (
+                    <div>
+                      <dt className="inline font-medium text-foreground">
+                        Provenance{shawl.provenanceVerified ? " · verified" : ""}:{" "}
+                      </dt>
+                      <dd className="inline">{shawl.provenance}</dd>
+                    </div>
+                  )}
+                </dl>
+              )}
+              <div className="mt-8 border-t border-border pt-6">
+                <p className="eyebrow text-muted-foreground">One-of-one Basohali editions</p>
+                <Link
+                  to="/collection"
+                  className="mt-3 inline-flex items-center gap-3 border border-slate bg-slate px-5 py-2.5 eyebrow !text-paper transition-opacity hover:opacity-90"
+                >
+                  Explore the Shawl Collection <span aria-hidden>→</span>
+                </Link>
+              </div>
+            </div>
+            <figure className="md:col-span-8 md:row-span-2">
+              <MediaSlot
+                kind="shawl"
+                src={shawl.mainImage?.src}
+                label="Full drape photograph"
+                alt={shawl.mainImage?.alt ?? "Finished shawl in full-length drape"}
+                className="aspect-[3/4] w-full md:aspect-[4/5]"
+              />
+              <figcaption className="mt-2 eyebrow">
+                {shawl.mainImage?.caption ?? "Plate III — Full drape"}
+              </figcaption>
+            </figure>
+            <div className="grid grid-cols-3 gap-3 md:col-span-4 md:grid-cols-1 md:self-end">
+              {detailLabels.map(([l, a], index) => {
+                const image = shawl.gallery[index];
+                return (
+                  <figure key={l}>
+                    <MediaSlot
+                      src={image?.src}
+                      label={l}
+                      alt={image?.alt ?? a}
+                      className="aspect-square w-full md:aspect-[16/9] [&>span]:max-md:hidden"
+                    />
+                    <figcaption className="mt-1 eyebrow !text-[0.6rem]">
+                      {image?.caption ?? l}
+                    </figcaption>
+                  </figure>
+                );
+              })}
             </div>
           </div>
-          <figure className="md:col-span-8 md:row-span-2">
-            <MediaSlot
-              kind="shawl"
-              src={shawl?.mainImage?.src}
-              label="Full drape photograph"
-              alt={
-                shawl?.mainImage?.alt ?? "Placeholder for the finished shawl in full-length drape"
-              }
-              className="aspect-[3/4] w-full md:aspect-[4/5]"
-            />
-            <figcaption className="mt-2 eyebrow">
-              {shawl?.mainImage?.caption ?? "Plate III — Full drape"}
-            </figcaption>
-          </figure>
-          <div className="grid grid-cols-3 gap-3 md:col-span-4 md:grid-cols-1 md:self-end">
-            {detailLabels.map(([l, a], index) => {
-              const image = shawl?.gallery[index];
-              return (
-                <figure key={l}>
-                  <MediaSlot
-                    src={image?.src}
-                    label={l}
-                    alt={image?.alt ?? a}
-                    className="aspect-square w-full md:aspect-[16/9] [&>span]:max-md:hidden"
-                  />
-                  <figcaption className="mt-1 eyebrow !text-[0.6rem]">
-                    {image?.caption ?? l}
-                  </figcaption>
-                </figure>
-              );
-            })}
+        ) : (
+          <div className="grid gap-8 md:grid-cols-12 md:items-center">
+            <div className="md:col-span-6">
+              <p className="eyebrow text-maroon">Collection &amp; Authenticity · Basohali</p>
+              <h2 id="shawl-title" className="mt-4 text-4xl leading-tight md:text-5xl">
+                Authentic Pashmina, woven one piece at a time.
+              </h2>
+              <p className="mt-5 max-w-xl leading-relaxed text-muted-foreground">
+                Every shawl in our Basohali archive is hand-spun on the Charkha, woven on the Khaddi
+                handloom, and documented in natural daylight before publication.
+              </p>
+            </div>
+            <div className="border-t border-border pt-6 md:col-span-5 md:col-start-8 md:border-l md:border-t-0 md:pl-10 md:pt-0">
+              <p className="eyebrow text-muted-foreground">Editorial review</p>
+              <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+                {previewMode
+                  ? "No shawl drafts are currently available for preview."
+                  : "Published shawl editions appear here as soon as each piece is verified and published in Sanity Studio."}
+              </p>
+              <Link
+                to="/collection"
+                className="mt-6 inline-flex items-center gap-3 border border-slate bg-slate px-5 py-2.5 eyebrow !text-paper transition-opacity hover:opacity-90"
+              >
+                <span>Open Collection Page</span>
+                <span aria-hidden>→</span>
+              </Link>
+            </div>
           </div>
-        </div>
+        )}
       </div>
     </section>
   );

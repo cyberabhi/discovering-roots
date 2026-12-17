@@ -116,10 +116,27 @@ export interface CmsShawl {
   provenanceVerified?: boolean | null;
 }
 
+export interface CmsHomepageShawl {
+  _id?: string | null;
+  productId?: string | null;
+  title?: string | null;
+  subtitle?: string | null;
+  slug?: string | null;
+  description?: string | null;
+  priceInr?: number | null;
+  dimensions?: string | null;
+  weaveTechnique?: string | null;
+  colors?: string[] | null;
+  featured?: boolean | null;
+  publicationStatus?: "draft" | "published" | "archived" | null;
+  mainImage?: CmsImage | null;
+}
+
 export interface CmsHomepage {
   chapters: CmsChapter[] | null;
   settings: CmsSettings | null;
   shawl: CmsShawl | null;
+  collectionShawls?: CmsHomepageShawl[] | null;
   artisans?: (CmsArtisan | null)[] | null;
 }
 
@@ -205,6 +222,20 @@ export interface ArtisanView {
 
 export type ContentSource = "sanity" | "demo";
 
+export interface HomepageShawlCard {
+  id: string;
+  slug: string;
+  title: string;
+  subtitle?: string | undefined;
+  priceInr?: number | undefined;
+  dimensions?: string | undefined;
+  weaveTechnique?: string | undefined;
+  colors: string[];
+  featured: boolean;
+  isDraft: boolean;
+  mainImage?: ViewImage | undefined;
+}
+
 export interface SiteContent {
   source: ContentSource;
   preview: boolean;
@@ -213,5 +244,6 @@ export interface SiteContent {
   chapters: Chapter[];
   settings: SiteSettingsView;
   shawl: ShawlView | null;
+  collectionShawls?: HomepageShawlCard[] | undefined;
   artisans?: ArtisanView[] | undefined;
 }

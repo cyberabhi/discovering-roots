@@ -14,7 +14,8 @@ export const demoSettings: SiteSettingsView = {
     eyebrow: "Discovering Roots · A heritage archive of handmade Pashmina",
     title: "A thread that carries",
     titleEmphasis: "generations",
-    intro: "Documenting, with consent and care, the people and hand processes behind authentic Pashmina — from high pasture to finished cloth.",
+    intro:
+      "Documenting, with consent and care, the people and hand processes behind authentic Pashmina — from high pasture to finished cloth.",
     ctaLabel: "Follow the thread",
   },
   storySection: {
@@ -35,19 +36,22 @@ export const demoSettings: SiteSettingsView = {
     { label: "The Origin", href: "#origin" },
     { label: "The Craft", href: "#craft" },
     { label: "The Artisans", href: "#artisans" },
-    { label: "Authenticity", href: "#authenticity" },
+    { label: "Collection", href: "#authenticity" },
     { label: "Support", href: "#support" },
   ],
   cta: {
     eyebrow: "Preservation · Patronage",
     heading: "Knowledge held in hands is easily lost.",
     body: "Each step of handmade Pashmina carries skills passed between generations. Documenting them honestly — and connecting them with people who value the work — helps keep that knowledge alive.",
-    statement: "Every spinning wheel turning today exists because someone chose slow craft over synthetic speed.",
+    statement:
+      "Every spinning wheel turning today exists because someone chose slow craft over synthetic speed.",
     buttonLabel: "Become a Patron of the Craft",
     buttonHref: `mailto:${PLACEHOLDER_CONTACT}?subject=Becoming%20a%20Patron%20of%20the%20Craft`,
-    impactNote: "Directly sustains fair living wages for spinners, weavers and needlework masters in the valley.",
+    impactNote:
+      "Directly sustains fair living wages for spinners, weavers and needlework masters in the valley.",
     isPlaceholderContact: true,
   },
-  footerText: "A heritage storytelling initiative documenting authentic handmade Pashmina. All imagery and stories shared with consent.",
+  footerText:
+    "A heritage storytelling initiative documenting authentic handmade Pashmina. All imagery and stories shared with consent.",
   socialLinks: [],
 };

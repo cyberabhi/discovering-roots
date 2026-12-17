@@ -107,9 +107,26 @@ export const SHAWL_BY_SLUG_QUERY = `*[_type == "shawl" && slug.current == $slug 
   }
 }`;
 
+export const HOMEPAGE_COLLECTION_SHAWLS_QUERY = `*[_type == "shawl" && ($preview == true || publicationStatus == "published") && defined(slug.current)] | order(featured desc, _createdAt asc)[0...8]{
+  _id,
+  productId,
+  title,
+  subtitle,
+  "slug": slug.current,
+  description,
+  priceInr,
+  dimensions,
+  weaveTechnique,
+  colors,
+  featured,
+  publicationStatus,
+  mainImage${IMAGE}
+}`;
+
 export const HOMEPAGE_QUERY = `{
   "chapters": ${CHAPTERS_QUERY},
   "settings": ${SETTINGS_QUERY},
   "shawl": ${FEATURED_SHAWL_QUERY},
+  "collectionShawls": ${HOMEPAGE_COLLECTION_SHAWLS_QUERY},
   "artisans": ${ARTISANS_QUERY}
 }`;

@@ -4,6 +4,7 @@ import {
   COLLECTION_PAGE_QUERY,
   COLLECTION_SHAWLS_QUERY,
   FEATURED_SHAWL_QUERY,
+  HOMEPAGE_COLLECTION_SHAWLS_QUERY,
   SETTINGS_QUERY,
   SHAWL_BY_SLUG_QUERY,
 } from "@/lib/sanity/queries";
@@ -270,6 +271,8 @@ describe("Sanity Studio schemas", () => {
     expect(COLLECTION_SHAWLS_QUERY).toContain("$preview == true");
     expect(SHAWL_BY_SLUG_QUERY).toContain('publicationStatus == "published"');
     expect(SHAWL_BY_SLUG_QUERY).toContain("$preview == true");
+    expect(HOMEPAGE_COLLECTION_SHAWLS_QUERY).toContain('publicationStatus == "published"');
+    expect(HOMEPAGE_COLLECTION_SHAWLS_QUERY).toContain("$preview == true");
     expect(SETTINGS_QUERY).toContain("journeyCanvasBackground{ asset, alt, caption, credit }");
   });
 });
