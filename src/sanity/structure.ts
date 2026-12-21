@@ -48,7 +48,56 @@ export const studioStructure: StructureResolver = (S) =>
         ),
       S.divider(),
       S.documentTypeListItem("artisanProfile").title("Artisan Stories"),
-      S.documentTypeListItem("shawl").title("Collection"),
+      S.listItem()
+        .id("collection")
+        .title("Collection")
+        .child(
+          S.list()
+            .id("collectionCategories")
+            .title("Collection Categories")
+            .items([
+              S.listItem()
+                .id("collection-traditional-choices")
+                .title("Traditional Choices")
+                .child(
+                  S.documentList()
+                    .id("traditionalChoicesList")
+                    .title("Traditional Choices")
+                    .schemaType("shawl")
+                    .apiVersion("2025-02-19")
+                    .filter(
+                      '_type == "shawl" && (category == "traditional-choices" || !defined(category))',
+                    )
+                    .initialValueTemplates([
+                      S.initialValueTemplateItem("shawl-traditional-choices"),
+                    ]),
+                ),
+              S.listItem()
+                .id("collection-masterworks")
+                .title("Masterworks")
+                .child(
+                  S.documentList()
+                    .id("masterworksList")
+                    .title("Masterworks")
+                    .schemaType("shawl")
+                    .apiVersion("2025-02-19")
+                    .filter('_type == "shawl" && category == "masterworks"')
+                    .initialValueTemplates([S.initialValueTemplateItem("shawl-masterworks")]),
+                ),
+              S.listItem()
+                .id("collection-collectors-pieces")
+                .title("Collector's Pieces")
+                .child(
+                  S.documentList()
+                    .id("collectorsPiecesList")
+                    .title("Collector's Pieces")
+                    .schemaType("shawl")
+                    .apiVersion("2025-02-19")
+                    .filter('_type == "shawl" && category == "collectors-pieces"')
+                    .initialValueTemplates([S.initialValueTemplateItem("shawl-collectors-pieces")]),
+                ),
+            ]),
+        ),
       S.documentTypeListItem("documentaryMedia").title("Documentary Media"),
       S.listItem()
         .id("publishingQueue")

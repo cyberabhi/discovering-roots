@@ -15,7 +15,11 @@ import {
   validateJourneyStepNumber,
   validateMediaPublication,
 } from "./journey";
-import { chapterInitialValueTemplates, filterNewDocumentOptions } from "./config";
+import {
+  chapterInitialValueTemplates,
+  filterNewDocumentOptions,
+  shawlCategoryTemplates,
+} from "./config";
 import { hasEditorialWriteAccess } from "./access";
 import { PUBLISHING_QUEUE_FILTER, PUBLISHING_QUEUE_TYPES } from "./structure";
 import {
@@ -148,6 +152,11 @@ describe("Sanity Studio schemas", () => {
       "journeyChapter-08",
     ]);
     expect(chapterInitialValueTemplates.map(({ id }) => id)).toHaveLength(8);
+    expect(shawlCategoryTemplates.map(({ id }) => id)).toEqual([
+      "shawl-traditional-choices",
+      "shawl-masterworks",
+      "shawl-collectors-pieces",
+    ]);
   });
 
   it("keeps fixed chapter and singleton records out of generic create menus", () => {

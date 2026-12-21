@@ -27,6 +27,39 @@ export const chapterInitialValueTemplates = JOURNEY_STEPS.map((step) => {
   };
 });
 
+export const shawlCategoryTemplates = [
+  {
+    id: "shawl-traditional-choices",
+    title: "Traditional Choices Shawl",
+    schemaType: "shawl",
+    value: {
+      category: "traditional-choices",
+      publicationStatus: "draft",
+      editorialAvailability: "availableForCatalogue",
+    },
+  },
+  {
+    id: "shawl-masterworks",
+    title: "Masterworks Shawl",
+    schemaType: "shawl",
+    value: {
+      category: "masterworks",
+      publicationStatus: "draft",
+      editorialAvailability: "availableForCatalogue",
+    },
+  },
+  {
+    id: "shawl-collectors-pieces",
+    title: "Collector's Pieces Shawl",
+    schemaType: "shawl",
+    value: {
+      category: "collectors-pieces",
+      publicationStatus: "draft",
+      editorialAvailability: "availableForCatalogue",
+    },
+  },
+];
+
 const fixedDocumentTypes = new Set([
   "siteSettings",
   "journeyChapter",
@@ -93,6 +126,7 @@ export const studioConfig = defineConfig({
     templates: (previous) => [
       ...previous.filter((template) => template.schemaType !== "journeyChapter"),
       ...chapterInitialValueTemplates,
+      ...shawlCategoryTemplates,
     ],
   },
   document: {

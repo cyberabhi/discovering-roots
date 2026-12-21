@@ -145,7 +145,16 @@ function CollectionPage() {
   const [colorFilter, setColorFilter] = useState("all");
 
   useEffect(() => {
-    if (searchCategory) setActiveCategory(searchCategory);
+    if (searchCategory) {
+      setActiveCategory(searchCategory);
+      setSizeFilter("all");
+      setColorFilter("all");
+      setAvailabilityFilter("all");
+      setActiveCraftFilter("all");
+    }
+    if (typeof window !== "undefined") {
+      window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+    }
   }, [searchCategory]);
 
   const filterable = useMemo(
@@ -182,7 +191,12 @@ function CollectionPage() {
     });
   }, [filterable, activeCraftFilter, activeCategory, sizeFilter, colorFilter, availabilityFilter]);
 
-  const spotlight = shawls.find((item) => item.isFeaturedSpotlight);
+  const activeCategoryMeta = COLLECTION_CATEGORIES.find((c) => c.key === activeCategory);
+  const rawSpotlight = shawls.find((item) => item.isFeaturedSpotlight);
+  const spotlight =
+    rawSpotlight && (activeCategory === "all" || rawSpotlight.category === activeCategory)
+      ? rawSpotlight
+      : undefined;
   const hasAnyFilter =
     activeCraftFilter !== "all" ||
     availabilityFilter !== "all" ||
@@ -200,13 +214,19 @@ function CollectionPage() {
         )}
         <section className="border-b border-border bg-cashmere/35">
           <div className="mx-auto max-w-[1440px] px-5 py-14 md:px-10 md:py-20">
-            <p className="eyebrow text-maroon">{collection.eyebrow}</p>
+            <p className="eyebrow text-maroon">
+              {activeCategoryMeta ? `Collection · ${activeCategoryMeta.label}` : collection.eyebrow}
+            </p>
             <div className="mt-4 grid gap-8 md:grid-cols-12 md:items-end">
               <div className="md:col-span-7">
-                <h1 className="text-4xl leading-[1.02] md:text-6xl">{collection.title}</h1>
+                <h1 className="text-4xl leading-[1.02] md:text-6xl">
+                  {activeCategoryMeta ? activeCategoryMeta.label : collection.title}
+                </h1>
               </div>
               <div className="md:col-span-5">
-                <p className="leading-relaxed text-muted-foreground">{collection.intro}</p>
+                <p className="leading-relaxed text-muted-foreground">
+                  {activeCategoryMeta ? activeCategoryMeta.description : collection.intro}
+                </p>
               </div>
             </div>
           </div>

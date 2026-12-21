@@ -322,26 +322,26 @@ describe("homepage content integration", () => {
     expect(screen.getByText("Replace · Image")).toBeInTheDocument();
   });
 
-  it("unifies Collection and Authenticity in the header and shows three categories with size, colour, and availability filters", async () => {
+  it("unifies Collection in the header and shows only the 3-image category triptych on the homepage linking to each category", async () => {
     const publishedShawls = [
-      ...Array.from({ length: 5 }, (_, index) => ({
-        _id: `shawl-${index + 1}`,
-        productId: `dr-shawl-0${index + 1}`,
+      {
+        _id: "shawl-1",
+        productId: "dr-shawl-01",
         category: "traditional-choices",
-        title: `Published Shawl ${index + 1}`,
-        slug: `published-shawl-${index + 1}`,
-        priceInr: 65000 + index * 5000,
-        dimensions: index === 0 ? '48" × 95"' : '48" × 90"',
+        title: "Published Traditional Shawl",
+        slug: "published-traditional-shawl",
+        priceInr: 65000,
+        dimensions: '48" × 90"',
         weaveTechnique: "Chus-Mish",
-        colors: index === 0 ? ["Natural White"] : ["Natural Beige"],
-        editorialAvailability: index === 1 ? "outOfStock" : "availableForCatalogue",
-        featured: index === 0,
+        colors: ["Natural Beige"],
+        editorialAvailability: "availableForCatalogue",
+        featured: true,
         publicationStatus: "published" as const,
         mainImage: {
-          asset: { _ref: `image-shawl${index + 1}-800x1000-jpg` },
-          alt: `Published Shawl ${index + 1} photo`,
+          asset: { _ref: "image-shawl1-800x1000-jpg" },
+          alt: "Traditional Shawl photo",
         },
-      })),
+      },
       {
         _id: "shawl-masterwork-1",
         productId: "dr-shawl-m1",
@@ -391,48 +391,23 @@ describe("homepage content integration", () => {
     expect(collectionNavLinks[0]).toHaveAttribute("href", "#authenticity");
     expect(screen.queryByRole("link", { name: "Authenticity" })).not.toBeInTheDocument();
 
-    // No 1 of 1 badge on collection gallery card image corners
+    // Homepage shows only the 3 triptych category links — no inline grid or filters
     expect(screen.queryByText("1 of 1")).not.toBeInTheDocument();
     expect(screen.queryByText("Hidden Draft Shawl")).not.toBeInTheDocument();
+    expect(screen.queryByText("Published Traditional Shawl")).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("Filter by size")).not.toBeInTheDocument();
 
-    // Three image-backed categories rendered, Traditional Choices active by default, placeholder for empty Collector's Pieces
-    expect(screen.getByRole("tab", { name: /Traditional Choices/i })).toHaveAttribute(
-      "aria-selected",
-      "true",
+    expect(screen.getByRole("link", { name: "Traditional Choices" })).toHaveAttribute(
+      "href",
+      "/collection?category=traditional-choices",
     );
-    expect(screen.getByRole("tab", { name: /Masterworks/i })).toBeVisible();
-    expect(screen.getByRole("tab", { name: /Collector's Pieces/i })).toBeVisible();
-    expect(screen.getByText("Collection forthcoming")).toBeVisible();
-
-    expect(screen.getByText("Published Shawl 1")).toBeVisible();
-    expect(screen.getByText("Published Shawl 4")).toBeVisible();
-    expect(screen.queryByText("Published Shawl 5")).not.toBeInTheDocument();
-
-    // Expand inline within Traditional Choices
-    fireEvent.click(screen.getByRole("button", { name: "Expand all 5 pieces" }));
-    expect(screen.getByText("Published Shawl 5")).toBeVisible();
-
-    // Filter by Out of stock, Size, and Colour
-    fireEvent.click(screen.getByRole("button", { name: "Out of stock" }));
-    expect(screen.getByText("Published Shawl 2")).toBeVisible();
-    expect(screen.queryByText("Published Shawl 1")).not.toBeInTheDocument();
-
-    fireEvent.click(screen.getByRole("button", { name: "Available" }));
-    fireEvent.change(screen.getByLabelText("Filter by size"), { target: { value: '48" × 95"' } });
-    fireEvent.change(screen.getByLabelText("Filter by colour"), {
-      target: { value: "Natural White" },
-    });
-    expect(screen.getByText("Published Shawl 1")).toBeVisible();
-    expect(screen.queryByText("Published Shawl 3")).not.toBeInTheDocument();
-
-    // Switch to Masterworks category panel
-    fireEvent.click(screen.getByRole("tab", { name: /Masterworks/i }));
-    expect(screen.getByText("Masterwork Barati Edition")).toBeVisible();
-    expect(screen.queryByText("Published Shawl 1")).not.toBeInTheDocument();
-
-    expect(screen.getByRole("link", { name: /Explore Full Collection/i })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Masterworks" })).toHaveAttribute(
       "href",
       "/collection?category=masterworks",
+    );
+    expect(screen.getByRole("link", { name: "Collector's Pieces" })).toHaveAttribute(
+      "href",
+      "/collection?category=collectors-pieces",
     );
   });
 });

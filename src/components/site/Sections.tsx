@@ -1,18 +1,8 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ChevronLeft, ChevronRight, Pause, Play, X } from "lucide-react";
-import {
-  COLLECTION_CATEGORIES,
-  type AvailabilityFilter,
-  type CollectionCategory,
-} from "@/data/catalogue";
+import { COLLECTION_CATEGORIES, type CollectionCategory } from "@/data/catalogue";
 import { chapters, type Chapter } from "@/data/chapters";
-import {
-  applyShawlFilters,
-  extractFilterOptions,
-  pickInitialCategory,
-} from "@/lib/collection-filters";
-import { formatInr } from "@/lib/format";
 import type {
   ArtisanView,
   HomepageShawlCard,
@@ -406,28 +396,6 @@ export function ShawlDetailGallery({
   collectionShawls?: HomepageShawlCard[] | undefined;
   previewMode?: boolean;
 }) {
-  const [expanded, setExpanded] = useState(false);
-  const filterableShawls = useMemo(
-    () =>
-      collectionShawls.map((item) => ({
-        ...item,
-        dimensionsText: item.dimensions,
-      })),
-    [collectionShawls],
-  );
-  const [activeCategory, setActiveCategory] = useState<CollectionCategory>(() =>
-    pickInitialCategory(
-      collectionShawls.map((item) => ({
-        category: item.category,
-        availabilityStatus: item.availabilityStatus,
-        colors: item.colors,
-        dimensionsText: item.dimensions,
-      })),
-    ),
-  );
-  const [availabilityFilter, setAvailabilityFilter] = useState<AvailabilityFilter>("all");
-  const [sizeFilter, setSizeFilter] = useState("all");
-  const [colorFilter, setColorFilter] = useState("all");
   const [randomOffsets, setRandomOffsets] = useState<Record<CollectionCategory, number>>({
     "traditional-choices": 0,
     masterworks: 0,
@@ -459,50 +427,16 @@ export function ShawlDetailGallery({
   ] as const;
 
   const hasPublishedCollection = collectionShawls.length > 0;
-
-  const categoryCounts = useMemo(() => {
-    const counts: Record<CollectionCategory, number> = {
-      "traditional-choices": 0,
-      masterworks: 0,
-      "collectors-pieces": 0,
-    };
-    for (const item of filterableShawls) {
-      counts[item.category] += 1;
-    }
-    return counts;
-  }, [filterableShawls]);
-
-  const filterOptions = useMemo(
-    () => extractFilterOptions(filterableShawls, activeCategory),
-    [filterableShawls, activeCategory],
-  );
-
-  const filteredCategoryShawls = useMemo(
-    () =>
-      applyShawlFilters(filterableShawls, {
-        category: activeCategory,
-        size: sizeFilter,
-        color: colorFilter,
-        availability: availabilityFilter,
-      }),
-    [filterableShawls, activeCategory, sizeFilter, colorFilter, availabilityFilter],
-  );
-
-  const activeCategoryMeta = COLLECTION_CATEGORIES.find((c) => c.key === activeCategory);
-  const visibleShawls = expanded ? filteredCategoryShawls : filteredCategoryShawls.slice(0, 4);
-  const hasMoreInline = filteredCategoryShawls.length > 4;
-  const hasActiveFilters =
-    availabilityFilter !== "all" || sizeFilter !== "all" || colorFilter !== "all";
-
-  const handleSelectCategory = (category: CollectionCategory) => {
-    setActiveCategory(category);
-    setAvailabilityFilter("all");
-    setSizeFilter("all");
-    setColorFilter("all");
-    setExpanded(false);
+  const categoryCounts: Record<CollectionCategory, number> = {
+    "traditional-choices": 0,
+    masterworks: 0,
+    "collectors-pieces": 0,
   };
+  for (const item of collectionShawls) {
+    categoryCounts[item.category] += 1;
+  }
 
-  if (hasPublishedCollection) {
+  if (hasPublishedCollection || !shawl) {
     return (
       <section
         id="authenticity"
@@ -519,22 +453,19 @@ export function ShawlDetailGallery({
             </div>
             <div className="md:col-span-5 md:col-start-8">
               <p className="leading-relaxed text-muted-foreground">
-                {activeCategoryMeta?.description ??
-                  shawl?.provenance ??
+                {shawl?.provenance ??
                   shawl?.description ??
-                  "Each shawl is hand-spun, handwoven, and issued as a single verified edition with documented craft provenance."}
+                  "Each shawl is hand-spun, handwoven, and issued as a single verified edition with documented craft provenance. Select a category below to explore the collection."}
               </p>
             </div>
           </div>
 
           <div
-            role="tablist"
             aria-label="Collection categories"
             className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-3 md:gap-4"
           >
             {COLLECTION_CATEGORIES.map((category) => {
-              const selected = activeCategory === category.key;
-              const categoryItems = filterableShawls.filter(
+              const categoryItems = collectionShawls.filter(
                 (item) => item.category === category.key && Boolean(item.mainImage?.src),
               );
               const coverItem =
@@ -544,18 +475,16 @@ export function ShawlDetailGallery({
               const count = categoryCounts[category.key];
 
               return (
-                <button
+                <Link
                   key={category.key}
-                  type="button"
-                  role="tab"
-                  aria-selected={selected}
-                  onClick={() => handleSelectCategory(category.key)}
-                  className={cn(
-                    "group relative aspect-[3/4] w-full overflow-hidden border text-left transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4",
-                    selected
-                      ? "border-slate ring-2 ring-slate ring-offset-2 ring-offset-paper"
-                      : "border-border opacity-90 hover:opacity-100",
-                  )}
+                  to="/collection"
+                  search={
+                    previewMode
+                      ? { category: category.key, preview: 1 }
+                      : { category: category.key }
+                  }
+                  aria-label={category.label}
+                  className="group relative block aspect-[3/4] w-full overflow-hidden border border-border transition-opacity hover:opacity-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4"
                 >
                   {coverItem?.mainImage?.src ? (
                     <>
@@ -589,212 +518,9 @@ export function ShawlDetailGallery({
                       </p>
                     </div>
                   )}
-                </button>
+                </Link>
               );
             })}
-          </div>
-
-          <div
-            aria-label="Filter collection pieces"
-            className="mt-5 flex flex-wrap items-center justify-between gap-4 border-b border-border pb-5"
-          >
-            <div className="flex flex-wrap items-center gap-3">
-              <div role="group" aria-label="Availability filter" className="flex flex-wrap gap-1.5">
-                {(
-                  [
-                    { key: "all", label: "All" },
-                    { key: "available", label: "Available" },
-                    { key: "out_of_stock", label: "Out of stock" },
-                  ] as const
-                ).map((opt) => (
-                  <button
-                    key={opt.key}
-                    type="button"
-                    aria-pressed={availabilityFilter === opt.key}
-                    onClick={() => {
-                      setAvailabilityFilter(opt.key);
-                      setExpanded(false);
-                    }}
-                    className={cn(
-                      "border px-3 py-1.5 text-xs uppercase tracking-[0.14em] transition-colors",
-                      availabilityFilter === opt.key
-                        ? "border-slate bg-slate text-paper"
-                        : "border-border bg-paper/60 text-muted-foreground hover:border-foreground hover:text-foreground",
-                    )}
-                  >
-                    {opt.label}
-                  </button>
-                ))}
-              </div>
-
-              <label className="inline-flex items-center gap-2 text-xs text-muted-foreground">
-                <span className="uppercase tracking-[0.14em]">Size</span>
-                <select
-                  aria-label="Filter by size"
-                  value={sizeFilter}
-                  onChange={(e) => {
-                    setSizeFilter(e.target.value);
-                    setExpanded(false);
-                  }}
-                  className="border border-border bg-paper px-2.5 py-1.5 text-xs text-foreground"
-                >
-                  <option value="all">All sizes</option>
-                  {filterOptions.sizes.map((size) => (
-                    <option key={size} value={size}>
-                      {size}
-                    </option>
-                  ))}
-                </select>
-              </label>
-
-              <label className="inline-flex items-center gap-2 text-xs text-muted-foreground">
-                <span className="uppercase tracking-[0.14em]">Colour</span>
-                <select
-                  aria-label="Filter by colour"
-                  value={colorFilter}
-                  onChange={(e) => {
-                    setColorFilter(e.target.value);
-                    setExpanded(false);
-                  }}
-                  className="border border-border bg-paper px-2.5 py-1.5 text-xs text-foreground"
-                >
-                  <option value="all">All colours</option>
-                  {filterOptions.colors.map((color) => (
-                    <option key={color} value={color}>
-                      {color}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            </div>
-
-            {hasActiveFilters && (
-              <button
-                type="button"
-                onClick={() => {
-                  setAvailabilityFilter("all");
-                  setSizeFilter("all");
-                  setColorFilter("all");
-                }}
-                className="text-xs text-maroon underline underline-offset-4 hover:text-foreground"
-              >
-                Reset filters
-              </button>
-            )}
-          </div>
-
-          {visibleShawls.length > 0 ? (
-            <div className="mt-10 grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 lg:grid-cols-4 lg:gap-x-7">
-              {visibleShawls.map((item) => (
-                <article key={item.id} className="group flex flex-col">
-                  <Link
-                    to="/collection/$slug"
-                    params={{ slug: item.slug }}
-                    search={previewMode ? { preview: 1 } : {}}
-                    className="block focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4"
-                  >
-                    <div className="relative aspect-[3/4] overflow-hidden border border-border bg-paper">
-                      {item.mainImage?.src ? (
-                        <img
-                          src={item.mainImage.src}
-                          alt={item.mainImage.alt}
-                          loading="lazy"
-                          className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
-                        />
-                      ) : (
-                        <div className="flex h-full items-center justify-center p-4 text-center text-xs text-muted-foreground">
-                          {item.title}
-                        </div>
-                      )}
-                      {item.isDraft && (
-                        <div className="absolute left-2.5 top-2.5">
-                          <span className="border border-brass/50 bg-cashmere/95 px-2 py-0.5 text-[0.65rem] uppercase tracking-[0.14em] text-slate">
-                            Draft
-                          </span>
-                        </div>
-                      )}
-                    </div>
-                    <div className="mt-3.5 space-y-1">
-                      <div className="flex flex-wrap items-baseline justify-between gap-2">
-                        <p className="eyebrow text-muted-foreground">
-                          {item.weaveTechnique ?? "Handwoven Pashmina"}
-                        </p>
-                        {typeof item.priceInr === "number" && (
-                          <p className="font-sans text-sm font-medium text-foreground">
-                            {formatInr(item.priceInr)}
-                          </p>
-                        )}
-                      </div>
-                      <h3 className="font-display text-xl leading-snug text-foreground">
-                        {item.title}
-                      </h3>
-                      {(item.dimensions || item.colors.length > 0) && (
-                        <p className="text-xs text-muted-foreground">
-                          {[item.dimensions, item.colors.slice(0, 2).join(" & ")]
-                            .filter(Boolean)
-                            .join(" · ")}
-                        </p>
-                      )}
-                      <p
-                        className={cn(
-                          "text-[0.7rem] uppercase tracking-[0.14em]",
-                          item.availabilityStatus === "out_of_stock"
-                            ? "text-maroon"
-                            : "text-muted-foreground",
-                        )}
-                      >
-                        {item.availabilityStatus === "out_of_stock" ? "Out of stock" : "Available"}
-                      </p>
-                    </div>
-                  </Link>
-                </article>
-              ))}
-            </div>
-          ) : (
-            <div className="mt-10 border border-border bg-paper/70 p-8 text-center">
-              <p className="font-display text-2xl text-foreground">
-                {categoryCounts[activeCategory] === 0
-                  ? `No pieces published in ${activeCategoryMeta?.label ?? "this category"} yet.`
-                  : "No shawls match the selected filters."}
-              </p>
-              <p className="mt-2 text-sm text-muted-foreground">
-                {categoryCounts[activeCategory] === 0
-                  ? "Publish shawls under this category in Sanity Studio to feature them here."
-                  : "Try clearing or changing your size, colour, or availability filter."}
-              </p>
-            </div>
-          )}
-
-          <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-border pt-6">
-            <div className="flex flex-wrap items-center gap-4">
-              {hasMoreInline && (
-                <button
-                  type="button"
-                  onClick={() => setExpanded((prev) => !prev)}
-                  className="border border-slate px-5 py-2.5 eyebrow !text-slate transition-colors hover:bg-cashmere"
-                >
-                  {expanded
-                    ? "Show fewer pieces"
-                    : `Expand all ${filteredCategoryShawls.length} pieces`}
-                </button>
-              )}
-              <Link
-                to="/collection"
-                search={
-                  previewMode
-                    ? { category: activeCategory, preview: 1 }
-                    : { category: activeCategory }
-                }
-                className="inline-flex items-center gap-3 border border-slate bg-slate px-5 py-2.5 eyebrow !text-paper transition-opacity hover:opacity-90"
-              >
-                <span>Explore Full Collection</span>
-                <span aria-hidden>→</span>
-              </Link>
-            </div>
-            <p className="text-xs text-muted-foreground">
-              Showing {visibleShawls.length} of {filteredCategoryShawls.length} pieces in{" "}
-              {activeCategoryMeta?.label ?? "Collection"}
-            </p>
           </div>
         </div>
       </section>
