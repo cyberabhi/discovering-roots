@@ -5,7 +5,6 @@ export const PUBLISHING_QUEUE_TYPES = [
   "journeyChapter",
   "artisanProfile",
   "shawl",
-  "story",
   "documentaryMedia",
   "visualPage",
 ] as const;
@@ -50,7 +49,6 @@ export const studioStructure: StructureResolver = (S) =>
       S.divider(),
       S.documentTypeListItem("artisanProfile").title("Artisan Stories"),
       S.documentTypeListItem("shawl").title("Collection"),
-      S.documentTypeListItem("story").title("Editorial Stories"),
       S.documentTypeListItem("documentaryMedia").title("Documentary Media"),
       S.listItem()
         .id("publishingQueue")

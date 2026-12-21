@@ -155,6 +155,9 @@ describe("Sanity Studio schemas", () => {
       { templateId: "journeyChapter-2" },
       { templateId: "siteSettings" },
       { templateId: "visualPage" },
+      { templateId: "collection" },
+      { templateId: "craftTechnique" },
+      { templateId: "story" },
       { templateId: "artisanProfile" },
     ];
     expect(
@@ -192,7 +195,6 @@ describe("Sanity Studio schemas", () => {
       "journeyChapter",
       "artisanProfile",
       "shawl",
-      "story",
       "documentaryMedia",
       "visualPage",
     ]);

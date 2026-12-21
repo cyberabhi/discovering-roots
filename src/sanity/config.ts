@@ -27,7 +27,14 @@ export const chapterInitialValueTemplates = JOURNEY_STEPS.map((step) => {
   };
 });
 
-const fixedDocumentTypes = new Set(["siteSettings", "journeyChapter", "visualPage"]);
+const fixedDocumentTypes = new Set([
+  "siteSettings",
+  "journeyChapter",
+  "visualPage",
+  "collection",
+  "craftTechnique",
+  "story",
+]);
 
 export function filterNewDocumentOptions(
   previous: TemplateItem[],
@@ -38,6 +45,9 @@ export function filterNewDocumentOptions(
       "siteSettings",
       "journeyChapter",
       "visualPage",
+      "collection",
+      "craftTechnique",
+      "story",
       ...chapterInitialValueTemplates.map(({ id }) => id),
     ]);
     return previous.filter((option) => !fixedTemplateIds.has(option.templateId));
