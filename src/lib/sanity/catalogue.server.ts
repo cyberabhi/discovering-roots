@@ -3,6 +3,8 @@ import "@tanstack/react-start/server-only";
 import {
   CATALOGUE_SHAWLS,
   findCatalogueShawlBySlug,
+  normalizeAvailabilityStatus,
+  normalizeCollectionCategory,
   type CatalogueImage,
   type CatalogueShawl,
 } from "@/data/catalogue";
@@ -16,6 +18,7 @@ import type { CmsImage } from "./types";
 export interface CmsCatalogueShawl {
   _id: string;
   productId?: string | null;
+  category?: string | null;
   title?: string | null;
   subtitle?: string | null;
   slug?: string | null;
@@ -148,6 +151,12 @@ export function mapCmsShawlToCatalogue(
     productId: raw.productId?.trim() || fallback?.productId || raw._id,
     slug,
     pdfPage: fallback?.pdfPage ?? 0,
+    category: raw.category
+      ? normalizeCollectionCategory(raw.category)
+      : (fallback?.category ?? "traditional-choices"),
+    availabilityStatus: raw.editorialAvailability
+      ? normalizeAvailabilityStatus(raw.editorialAvailability)
+      : (fallback?.availabilityStatus ?? "available"),
     title,
     subtitle: raw.subtitle?.trim() || fallback?.subtitle || raw.weaveTechnique?.trim() || "",
     editorialDescription: raw.description?.trim() || fallback?.editorialDescription || "",

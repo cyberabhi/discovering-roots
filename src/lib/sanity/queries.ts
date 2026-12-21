@@ -50,6 +50,7 @@ export const COLLECTION_PAGE_QUERY = `*[_type == "collection" && ($preview == tr
 export const COLLECTION_SHAWLS_QUERY = `*[_type == "shawl" && ($preview == true || publicationStatus == "published") && defined(slug.current)] | order(featured desc, _createdAt asc){
   _id,
   productId,
+  category,
   title,
   subtitle,
   "slug": slug.current,
@@ -80,6 +81,7 @@ export const COLLECTION_SHAWLS_QUERY = `*[_type == "shawl" && ($preview == true 
 export const SHAWL_BY_SLUG_QUERY = `*[_type == "shawl" && slug.current == $slug && ($preview == true || publicationStatus == "published")][0]{
   _id,
   productId,
+  category,
   title,
   subtitle,
   "slug": slug.current,
@@ -107,9 +109,10 @@ export const SHAWL_BY_SLUG_QUERY = `*[_type == "shawl" && slug.current == $slug 
   }
 }`;
 
-export const HOMEPAGE_COLLECTION_SHAWLS_QUERY = `*[_type == "shawl" && ($preview == true || publicationStatus == "published") && defined(slug.current)] | order(featured desc, _createdAt asc)[0...8]{
+export const HOMEPAGE_COLLECTION_SHAWLS_QUERY = `*[_type == "shawl" && ($preview == true || publicationStatus == "published") && defined(slug.current)] | order(featured desc, _createdAt asc){
   _id,
   productId,
+  category,
   title,
   subtitle,
   "slug": slug.current,
@@ -118,6 +121,7 @@ export const HOMEPAGE_COLLECTION_SHAWLS_QUERY = `*[_type == "shawl" && ($preview
   dimensions,
   weaveTechnique,
   colors,
+  editorialAvailability,
   featured,
   publicationStatus,
   mainImage${IMAGE}

@@ -4,7 +4,7 @@ import { ArrowLeft, Check, ShieldCheck, ShoppingBag } from "lucide-react";
 import { ProductGallery } from "@/components/collection/ProductGallery";
 import { SiteFooter } from "@/components/site/Sections";
 import { SiteHeader } from "@/components/site/SiteHeader";
-import { type CatalogueShawl } from "@/data/catalogue";
+import { COLLECTION_CATEGORIES, type CatalogueShawl } from "@/data/catalogue";
 import { useBag } from "@/lib/bag";
 import { collectionShawlQuery } from "@/lib/catalogue.functions";
 import { formatInr } from "@/lib/format";
@@ -68,7 +68,10 @@ function buildProductJsonLd(shawl: CatalogueShawl) {
             "@type": "Offer",
             priceCurrency: "INR",
             price: shawl.priceInr,
-            availability: "https://schema.org/InStock",
+            availability:
+              shawl.availabilityStatus === "out_of_stock"
+                ? "https://schema.org/OutOfStock"
+                : "https://schema.org/InStock",
             itemCondition: "https://schema.org/NewCondition",
           },
         }
@@ -85,7 +88,10 @@ function ProductDetailPage() {
   if (!shawl) return null;
 
   const inBag = hasItem(shawl.productId);
-  const canPurchase = typeof shawl.priceInr === "number" && shawl.priceInr > 0;
+  const isAvailable = shawl.availabilityStatus !== "out_of_stock";
+  const canPurchase = isAvailable && typeof shawl.priceInr === "number" && shawl.priceInr > 0;
+  const categoryLabel =
+    COLLECTION_CATEGORIES.find((c) => c.key === shawl.category)?.label ?? "Traditional Choices";
   const allImages = [shawl.mainImage, ...shawl.gallery];
 
   const handleAddToBag = () => {
@@ -166,8 +172,8 @@ function ProductDetailPage() {
                 <div>
                   <p className="eyebrow text-maroon">
                     {shawl.isFeaturedSpotlight
-                      ? "Editorial Spotlight · One-of-one Art Piece"
-                      : "Basohali Handloom · One-of-one Edition"}
+                      ? `${categoryLabel} · Editorial Spotlight`
+                      : `${categoryLabel} · Basohali Handloom`}
                   </p>
                   <h1 className="mt-3 font-display text-4xl leading-[1.04] md:text-5xl">
                     {shawl.title}
@@ -180,7 +186,9 @@ function ProductDetailPage() {
                 <div className="flex flex-wrap items-baseline justify-between gap-4 border-y border-border py-4">
                   <div>
                     <p className="font-display text-3xl text-foreground">
-                      {canPurchase ? formatInr(shawl.priceInr!) : "Price on request"}
+                      {typeof shawl.priceInr === "number" && shawl.priceInr > 0
+                        ? formatInr(shawl.priceInr)
+                        : "Price on request"}
                     </p>
                     <p className="mt-0.5 text-xs text-muted-foreground">
                       INR · Checkout currency for India &amp; international collectors
@@ -188,7 +196,7 @@ function ProductDetailPage() {
                   </div>
                   <span className="inline-flex items-center gap-1.5 border border-border bg-cashmere/60 px-2.5 py-1 eyebrow text-foreground">
                     <ShieldCheck size={13} aria-hidden />
-                    <span>Available · 1 of 1</span>
+                    <span>{isAvailable ? "Available" : "Out of stock"}</span>
                   </span>
                 </div>
 
@@ -217,12 +225,14 @@ function ProductDetailPage() {
                       ) : (
                         <ShoppingBag size={14} aria-hidden />
                       )}
-                      <span>{inBag ? "In Bag (1 of 1)" : "Add to Bag"}</span>
+                      <span>{inBag ? "In Bag" : "Add to Bag"}</span>
                     </button>
                   </div>
                 ) : (
                   <p className="border border-border bg-cashmere/50 px-4 py-3 text-sm text-muted-foreground">
-                    Pricing for this edition is being confirmed in our studio archive.
+                    {isAvailable
+                      ? "Pricing for this edition is being confirmed in our studio archive."
+                      : "This one-of-a-kind piece is currently out of stock."}
                   </p>
                 )}
 

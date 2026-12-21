@@ -447,6 +447,7 @@ async function main() {
 
     await upsertDraftFields(docId, "shawl", {
       productId: item.productId,
+      category: "traditional-choices",
       title: item.title,
       subtitle: item.subtitle,
       slug: { _type: "slug", current: item.slug },

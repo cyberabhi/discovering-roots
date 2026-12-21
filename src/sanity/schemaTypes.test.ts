@@ -101,6 +101,7 @@ describe("Sanity Studio schemas", () => {
     expect(shawlFields).toEqual(
       expect.arrayContaining([
         "productId",
+        "category",
         "subtitle",
         "priceInr",
         "dimensionsStructured",

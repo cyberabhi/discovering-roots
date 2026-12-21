@@ -1,5 +1,6 @@
 /** Pure mapping from raw CMS documents to view models. Enforces consent rules. */
 import { chapters as demoChapters, type Chapter } from "@/data/chapters";
+import { normalizeAvailabilityStatus, normalizeCollectionCategory } from "@/data/catalogue";
 import { demoSettings, PLACEHOLDER_CONTACT } from "@/data/demo-content";
 import type {
   ArtisanView,
@@ -305,6 +306,8 @@ export function mapHomepageShawls(
       {
         id: s(item.productId) ?? s(item._id) ?? s(item.slug)!,
         slug: item.slug!.trim(),
+        category: normalizeCollectionCategory(item.category),
+        availabilityStatus: normalizeAvailabilityStatus(item.editorialAvailability),
         title: item.title!.trim(),
         subtitle: s(item.subtitle),
         priceInr: typeof item.priceInr === "number" ? item.priceInr : undefined,

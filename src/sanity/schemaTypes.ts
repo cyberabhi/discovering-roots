@@ -999,16 +999,31 @@ export const shawlSchema = defineType({
       group: "editorial",
     }),
     defineField({
+      name: "category",
+      title: "Collection category",
+      type: "string",
+      group: "commerce",
+      initialValue: "traditional-choices",
+      options: {
+        list: [
+          { title: "Traditional Choices", value: "traditional-choices" },
+          { title: "Masterworks", value: "masterworks" },
+          { title: "Collector's Pieces", value: "collectors-pieces" },
+        ],
+      },
+    }),
+    defineField({
       name: "editorialAvailability",
-      title: "Editorial availability note",
+      title: "Availability status",
       type: "string",
       initialValue: "availableForCatalogue",
       group: "commerce",
       description:
-        "Editorial visibility only. Live quantity-1 stock (available / reserved / sold) is enforced exclusively by the transactional commerce database.",
+        "Editorial catalogue availability (Available or Out of stock). Transactional reservation locking will be enforced by the commerce database.",
       options: {
         list: [
-          { title: "Available in catalogue", value: "availableForCatalogue" },
+          { title: "Available", value: "availableForCatalogue" },
+          { title: "Out of stock", value: "outOfStock" },
           { title: "Exhibition archive only", value: "exhibitionOnly" },
           { title: "Archived", value: "archived" },
         ],

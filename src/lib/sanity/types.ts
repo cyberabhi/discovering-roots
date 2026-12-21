@@ -119,6 +119,7 @@ export interface CmsShawl {
 export interface CmsHomepageShawl {
   _id?: string | null;
   productId?: string | null;
+  category?: string | null;
   title?: string | null;
   subtitle?: string | null;
   slug?: string | null;
@@ -127,6 +128,7 @@ export interface CmsHomepageShawl {
   dimensions?: string | null;
   weaveTechnique?: string | null;
   colors?: string[] | null;
+  editorialAvailability?: string | null;
   featured?: boolean | null;
   publicationStatus?: "draft" | "published" | "archived" | null;
   mainImage?: CmsImage | null;
@@ -225,6 +227,8 @@ export type ContentSource = "sanity" | "demo";
 export interface HomepageShawlCard {
   id: string;
   slug: string;
+  category: "traditional-choices" | "masterworks" | "collectors-pieces";
+  availabilityStatus: "available" | "out_of_stock";
   title: string;
   subtitle?: string | undefined;
   priceInr?: number | undefined;

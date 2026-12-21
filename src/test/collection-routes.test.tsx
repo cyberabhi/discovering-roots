@@ -110,7 +110,7 @@ describe("Editorial shawl catalogue and bag", () => {
     expect(router.matchRoutes("/bag").map((m) => m.routeId)).toContain("/bag");
   });
 
-  it("renders collection filters and updates displayed pieces", async () => {
+  it("renders collection categories, size/colour/availability filters, and omits 1 of 1 badges", async () => {
     const router = createRouter({
       routeTree,
       context: { queryClient: new QueryClient() },
@@ -120,8 +120,16 @@ describe("Editorial shawl catalogue and bag", () => {
     render(<RouterProvider router={router} />);
 
     expect(await screen.findByText("Showing 8 of 8 unique pieces")).toBeVisible();
+    expect(screen.queryByText(/1 of 1/i)).not.toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "Traditional Choices (8)" })).toBeVisible();
+    expect(screen.getByRole("tab", { name: "Masterworks (0)" })).toBeVisible();
+    expect(screen.getByRole("tab", { name: "Collector's Pieces (0)" })).toBeVisible();
+
     fireEvent.click(screen.getByRole("button", { name: "Embroidered Pieces" }));
     expect(screen.getByText("Showing 5 of 8 unique pieces")).toBeVisible();
+
+    fireEvent.change(screen.getByLabelText("Filter by size"), { target: { value: '48" × 95"' } });
+    expect(screen.getByText("Showing 1 of 8 unique pieces")).toBeVisible();
   });
 
   it("renders The Barati editorial spotlight and verified credits", async () => {

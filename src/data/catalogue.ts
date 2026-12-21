@@ -1,7 +1,56 @@
+export type CollectionCategory = "traditional-choices" | "masterworks" | "collectors-pieces";
+
+export type AvailabilityFilter = "all" | "available" | "out_of_stock";
+
 export type CatalogueFilterKey =
   "all" | "natural-shades" | "two-tone-weaves" | "embroidered-pieces" | "chus-mish";
 
 export type InventoryState = "available" | "reserved" | "sold";
+
+export const COLLECTION_CATEGORIES: {
+  key: CollectionCategory;
+  label: string;
+  description: string;
+}[] = [
+  {
+    key: "traditional-choices",
+    label: "Traditional Choices",
+    description:
+      "Hand-spun and handwoven Basohali pieces rooted in classic Chus-Mish and natural-fibre weaves.",
+  },
+  {
+    key: "masterworks",
+    label: "Masterworks",
+    description:
+      "Extended-duration weaving and intricate double-sided or narrative hand embroidery.",
+  },
+  {
+    key: "collectors-pieces",
+    label: "Collector's Pieces",
+    description:
+      "Rare archive editions and heirloom commissions preserved for discerning collectors.",
+  },
+];
+
+export function normalizeCollectionCategory(value?: string | null): CollectionCategory {
+  if (value === "masterworks" || value === "collectors-pieces") {
+    return value;
+  }
+  return "traditional-choices";
+}
+
+export function normalizeAvailabilityStatus(
+  editorialAvailability?: string | null,
+): "available" | "out_of_stock" {
+  if (
+    editorialAvailability === "outOfStock" ||
+    editorialAvailability === "archived" ||
+    editorialAvailability === "exhibitionOnly"
+  ) {
+    return "out_of_stock";
+  }
+  return "available";
+}
 
 export interface CatalogueImage {
   src: string;
@@ -15,6 +64,8 @@ export interface CatalogueShawl {
   productId: string;
   slug: string;
   pdfPage: number;
+  category: CollectionCategory;
+  availabilityStatus: "available" | "out_of_stock";
   title: string;
   subtitle: string;
   editorialDescription: string;
@@ -76,6 +127,8 @@ export const CATALOGUE_SHAWLS: CatalogueShawl[] = [
     productId: "dr-shawl-01",
     slug: "naturally-beautiful-madder-ivory",
     pdfPage: 2,
+    category: "traditional-choices",
+    availabilityStatus: "available",
     title: "Naturally Beautiful — Madder & Ivory",
     subtitle: "Natural beige Pashmina & Madder-dyed carrot border in Chus-Mish weave",
     editorialDescription:
@@ -134,6 +187,8 @@ export const CATALOGUE_SHAWLS: CatalogueShawl[] = [
     productId: "dr-shawl-02",
     slug: "chus-mish-two-tone-diamond",
     pdfPage: 3,
+    category: "traditional-choices",
+    availabilityStatus: "available",
     title: "Chus-Mish Two-Tone Diamond",
     subtitle: "Untreated ivory-beige and Madder carrot Pashmina in Chus-Mish weave",
     editorialDescription:
@@ -190,6 +245,8 @@ export const CATALOGUE_SHAWLS: CatalogueShawl[] = [
     productId: "dr-shawl-03",
     slug: "the-barati",
     pdfPage: 4,
+    category: "traditional-choices",
+    availabilityStatus: "available",
     title: "The Barati — Woven Embroidered Art Piece",
     subtitle: "Designed by Rajni Sharma · Handcrafted by Jyoti Devi · Double-sided embroidery",
     editorialDescription:
@@ -252,6 +309,8 @@ export const CATALOGUE_SHAWLS: CatalogueShawl[] = [
     productId: "dr-shawl-04",
     slug: "natural-grey-beige-heirloom",
     pdfPage: 5,
+    category: "traditional-choices",
+    availabilityStatus: "available",
     title: "Natural Grey & Beige Heirloom",
     subtitle: "Soft grey and warm beige natural Pashmina with delicate hand embroidery",
     editorialDescription:
@@ -310,6 +369,8 @@ export const CATALOGUE_SHAWLS: CatalogueShawl[] = [
     productId: "dr-shawl-05",
     slug: "the-journey-ombre-embroidered",
     pdfPage: 6,
+    category: "traditional-choices",
+    availabilityStatus: "available",
     title: "The Journey — Ombré Embroidered Shawl",
     subtitle: "Three natural Pashmina shades & blended fourth tone with craft-journey motifs",
     editorialDescription:
@@ -368,6 +429,8 @@ export const CATALOGUE_SHAWLS: CatalogueShawl[] = [
     productId: "dr-shawl-06",
     slug: "natural-two-tone-chus-mish-52x110",
     pdfPage: 7,
+    category: "traditional-choices",
+    availabilityStatus: "available",
     title: 'Natural Two-Tone Chus-Mish (52" × 110")',
     subtitle: "Natural grey & beige Pashmina with dainty embroidery in Chus-Mish weave",
     editorialDescription:
@@ -426,6 +489,8 @@ export const CATALOGUE_SHAWLS: CatalogueShawl[] = [
     productId: "dr-shawl-07",
     slug: "natural-two-tone-chus-mish-48x90",
     pdfPage: 8,
+    category: "traditional-choices",
+    availabilityStatus: "available",
     title: 'Natural Two-Tone Chus-Mish (48" × 90")',
     subtitle: "Two-colour Chus-Mish shawl with dainty embroidery (PDF p.8)",
     editorialDescription:
@@ -484,6 +549,8 @@ export const CATALOGUE_SHAWLS: CatalogueShawl[] = [
     productId: "dr-shawl-08",
     slug: "madder-natural-beige-chus-mish",
     pdfPage: 9,
+    category: "traditional-choices",
+    availabilityStatus: "available",
     title: "Madder & Natural Beige Chus-Mish",
     subtitle: 'Two-colour Chus-Mish wrap (PDF p.9 · listed size 150" × 90")',
     editorialDescription:

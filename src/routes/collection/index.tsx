@@ -1,25 +1,47 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, Sparkles } from "lucide-react";
 import { SiteFooter } from "@/components/site/Sections";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import {
   CATALOGUE_FILTERS,
+  COLLECTION_CATEGORIES,
   filterCatalogueShawls,
+  type AvailabilityFilter,
   type CatalogueFilterKey,
   type CatalogueShawl,
+  type CollectionCategory,
 } from "@/data/catalogue";
 import { collectionShawlsQuery } from "@/lib/catalogue.functions";
+import { applyShawlFilters, extractFilterOptions } from "@/lib/collection-filters";
 import { formatInr } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 interface CollectionSearch {
   preview?: 1;
+  category?: "all" | CollectionCategory;
+}
+
+function parseCategorySearch(raw: unknown): "all" | CollectionCategory | undefined {
+  if (
+    raw === "all" ||
+    raw === "traditional-choices" ||
+    raw === "masterworks" ||
+    raw === "collectors-pieces"
+  ) {
+    return raw;
+  }
+  return undefined;
 }
 
 export const Route = createFileRoute("/collection/")({
-  validateSearch: (search: Record<string, unknown>): CollectionSearch =>
-    search["preview"] === 1 || search["preview"] === "1" ? { preview: 1 } : {},
+  validateSearch: (search: Record<string, unknown>): CollectionSearch => {
+    const category = parseCategorySearch(search["category"]);
+    return {
+      ...(search["preview"] === 1 || search["preview"] === "1" ? { preview: 1 } : {}),
+      ...(category ? { category } : {}),
+    };
+  },
   loaderDeps: ({ search }) => ({ preview: search.preview === 1 }),
   loader: ({ context, deps }) =>
     context.queryClient.fetchQuery(collectionShawlsQuery(deps.preview ? "preview" : "published")),
@@ -70,16 +92,13 @@ function CollectionCard({ shawl }: { shawl: CatalogueShawl }) {
               className="absolute inset-0 h-full w-full object-cover opacity-0 transition-all duration-700 ease-out group-hover:scale-[1.03] group-hover:opacity-100"
             />
           )}
-          <div className="absolute left-2.5 top-2.5 flex flex-wrap gap-1.5">
-            <span className="border border-paper/30 bg-paper/90 px-2 py-0.5 text-[0.65rem] uppercase tracking-[0.16em] text-slate backdrop-blur-sm">
-              1 of 1 · Available
-            </span>
-            {shawl.needsOwnerConfirmation && (
+          {shawl.needsOwnerConfirmation && (
+            <div className="absolute left-2.5 top-2.5">
               <span className="border border-brass/50 bg-cashmere/95 px-2 py-0.5 text-[0.65rem] uppercase tracking-[0.14em] text-slate">
                 Draft review
               </span>
-            )}
-          </div>
+            </div>
+          )}
         </div>
 
         <div className="mt-3.5 space-y-1.5">
@@ -99,6 +118,14 @@ function CollectionCard({ shawl }: { shawl: CatalogueShawl }) {
                 .join(" · ")}
             </p>
           )}
+          <p
+            className={cn(
+              "text-[0.7rem] uppercase tracking-[0.14em]",
+              shawl.availabilityStatus === "out_of_stock" ? "text-maroon" : "text-muted-foreground",
+            )}
+          >
+            {shawl.availabilityStatus === "out_of_stock" ? "Out of stock" : "Available"}
+          </p>
         </div>
       </Link>
     </article>
@@ -107,13 +134,60 @@ function CollectionCard({ shawl }: { shawl: CatalogueShawl }) {
 
 function CollectionPage() {
   const { shawls, preview, notice, collection } = Route.useLoaderData();
-  const [activeFilter, setActiveFilter] = useState<CatalogueFilterKey>("all");
+  const { category: searchCategory } = Route.useSearch();
 
-  const filtered = useMemo(
-    () => filterCatalogueShawls(shawls, activeFilter),
-    [shawls, activeFilter],
+  const [activeCategory, setActiveCategory] = useState<"all" | CollectionCategory>(
+    searchCategory ?? "all",
   );
+  const [activeCraftFilter, setActiveCraftFilter] = useState<CatalogueFilterKey>("all");
+  const [availabilityFilter, setAvailabilityFilter] = useState<AvailabilityFilter>("all");
+  const [sizeFilter, setSizeFilter] = useState("all");
+  const [colorFilter, setColorFilter] = useState("all");
+
+  useEffect(() => {
+    if (searchCategory) setActiveCategory(searchCategory);
+  }, [searchCategory]);
+
+  const filterable = useMemo(
+    () =>
+      shawls.map((item) => ({
+        ...item,
+        dimensionsText: item.dimensions.raw,
+      })),
+    [shawls],
+  );
+
+  const categoryCounts = useMemo(() => {
+    const counts: Record<CollectionCategory, number> = {
+      "traditional-choices": 0,
+      masterworks: 0,
+      "collectors-pieces": 0,
+    };
+    for (const s of filterable) counts[s.category] += 1;
+    return counts;
+  }, [filterable]);
+
+  const filterOptions = useMemo(
+    () => extractFilterOptions(filterable, activeCategory),
+    [filterable, activeCategory],
+  );
+
+  const filtered = useMemo(() => {
+    const byCraft = filterCatalogueShawls(filterable, activeCraftFilter);
+    return applyShawlFilters(byCraft, {
+      category: activeCategory,
+      size: sizeFilter,
+      color: colorFilter,
+      availability: availabilityFilter,
+    });
+  }, [filterable, activeCraftFilter, activeCategory, sizeFilter, colorFilter, availabilityFilter]);
+
   const spotlight = shawls.find((item) => item.isFeaturedSpotlight);
+  const hasAnyFilter =
+    activeCraftFilter !== "all" ||
+    availabilityFilter !== "all" ||
+    sizeFilter !== "all" ||
+    colorFilter !== "all";
 
   return (
     <>
@@ -199,16 +273,149 @@ function CollectionPage() {
           aria-label="Shawl catalogue"
           className="mx-auto max-w-[1440px] px-5 py-12 md:px-10 md:py-16"
         >
-          <div className="flex flex-col justify-between gap-5 border-b border-border pb-6 md:flex-row md:items-center">
+          <div
+            role="tablist"
+            aria-label="Collection categories"
+            className="flex flex-wrap gap-2 border-b border-border pb-4"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeCategory === "all"}
+              onClick={() => {
+                setActiveCategory("all");
+                setSizeFilter("all");
+                setColorFilter("all");
+              }}
+              className={cn(
+                "border px-4 py-2 eyebrow transition-colors",
+                activeCategory === "all"
+                  ? "border-slate bg-slate !text-paper"
+                  : "border-border bg-transparent text-muted-foreground hover:border-foreground hover:text-foreground",
+              )}
+            >
+              All Categories ({shawls.length})
+            </button>
+            {COLLECTION_CATEGORIES.map((category) => (
+              <button
+                key={category.key}
+                type="button"
+                role="tab"
+                aria-selected={activeCategory === category.key}
+                onClick={() => {
+                  setActiveCategory(category.key);
+                  setSizeFilter("all");
+                  setColorFilter("all");
+                }}
+                className={cn(
+                  "border px-4 py-2 eyebrow transition-colors",
+                  activeCategory === category.key
+                    ? "border-slate bg-slate !text-paper"
+                    : "border-border bg-transparent text-muted-foreground hover:border-foreground hover:text-foreground",
+                )}
+              >
+                {category.label} ({categoryCounts[category.key]})
+              </button>
+            ))}
+          </div>
+
+          <div className="mt-5 flex flex-col justify-between gap-5 border-b border-border pb-6">
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div className="flex flex-wrap items-center gap-3">
+                <div
+                  role="group"
+                  aria-label="Availability filter"
+                  className="flex flex-wrap gap-1.5"
+                >
+                  {(
+                    [
+                      { key: "all", label: "All" },
+                      { key: "available", label: "Available" },
+                      { key: "out_of_stock", label: "Out of stock" },
+                    ] as const
+                  ).map((opt) => (
+                    <button
+                      key={opt.key}
+                      type="button"
+                      aria-pressed={availabilityFilter === opt.key}
+                      onClick={() => setAvailabilityFilter(opt.key)}
+                      className={cn(
+                        "border px-3 py-1.5 text-xs uppercase tracking-[0.14em] transition-colors",
+                        availabilityFilter === opt.key
+                          ? "border-slate bg-slate text-paper"
+                          : "border-border bg-transparent text-muted-foreground hover:border-foreground hover:text-foreground",
+                      )}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+
+                <label className="inline-flex items-center gap-2 text-xs text-muted-foreground">
+                  <span className="uppercase tracking-[0.14em]">Size</span>
+                  <select
+                    aria-label="Filter by size"
+                    value={sizeFilter}
+                    onChange={(e) => setSizeFilter(e.target.value)}
+                    className="border border-border bg-paper px-2.5 py-1.5 text-xs text-foreground"
+                  >
+                    <option value="all">All sizes</option>
+                    {filterOptions.sizes.map((size) => (
+                      <option key={size} value={size}>
+                        {size}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+
+                <label className="inline-flex items-center gap-2 text-xs text-muted-foreground">
+                  <span className="uppercase tracking-[0.14em]">Colour</span>
+                  <select
+                    aria-label="Filter by colour"
+                    value={colorFilter}
+                    onChange={(e) => setColorFilter(e.target.value)}
+                    className="border border-border bg-paper px-2.5 py-1.5 text-xs text-foreground"
+                  >
+                    <option value="all">All colours</option>
+                    {filterOptions.colors.map((color) => (
+                      <option key={color} value={color}>
+                        {color}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+
+              <div className="flex items-center gap-4">
+                {hasAnyFilter && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActiveCraftFilter("all");
+                      setAvailabilityFilter("all");
+                      setSizeFilter("all");
+                      setColorFilter("all");
+                    }}
+                    className="text-xs text-maroon underline underline-offset-4 hover:text-foreground"
+                  >
+                    Reset filters
+                  </button>
+                )}
+                <p className="text-xs text-muted-foreground" aria-live="polite">
+                  Showing {filtered.length} of {shawls.length} unique pieces
+                </p>
+              </div>
+            </div>
+
             <div role="group" aria-label="Filter shawls by craft" className="flex flex-wrap gap-2">
               {CATALOGUE_FILTERS.map((filter) => {
-                const selected = activeFilter === filter.key;
+                const selected = activeCraftFilter === filter.key;
                 return (
                   <button
                     key={filter.key}
                     type="button"
                     aria-pressed={selected}
-                    onClick={() => setActiveFilter(filter.key)}
+                    onClick={() => setActiveCraftFilter(filter.key)}
                     className={cn(
                       "border px-3.5 py-2 eyebrow transition-colors",
                       selected
@@ -221,16 +428,24 @@ function CollectionPage() {
                 );
               })}
             </div>
-            <p className="text-xs text-muted-foreground" aria-live="polite">
-              Showing {filtered.length} of {shawls.length} unique pieces
-            </p>
           </div>
 
-          <div className="mt-10 grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 lg:grid-cols-3 lg:gap-x-9 lg:gap-y-14">
-            {filtered.map((shawl) => (
-              <CollectionCard key={shawl.productId} shawl={shawl} />
-            ))}
-          </div>
+          {filtered.length > 0 ? (
+            <div className="mt-10 grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 lg:grid-cols-3 lg:gap-x-9 lg:gap-y-14">
+              {filtered.map((shawl) => (
+                <CollectionCard key={shawl.productId} shawl={shawl} />
+              ))}
+            </div>
+          ) : (
+            <div className="mt-10 border border-border bg-cashmere/40 p-10 text-center">
+              <p className="font-display text-2xl">
+                No shawls match the selected category or filters.
+              </p>
+              <p className="mt-2 text-sm text-muted-foreground">
+                Adjust the category, size, colour, or availability selection above.
+              </p>
+            </div>
+          )}
         </section>
       </main>
       <SiteFooter
