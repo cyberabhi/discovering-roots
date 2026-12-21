@@ -395,9 +395,11 @@ export function ArtisansSection({
   );
 }
 
+const EMPTY_COLLECTION_SHAWLS: HomepageShawlCard[] = [];
+
 export function ShawlDetailGallery({
   shawl,
-  collectionShawls = [],
+  collectionShawls = EMPTY_COLLECTION_SHAWLS,
   previewMode = false,
 }: {
   shawl: ShawlView | null;
@@ -426,6 +428,29 @@ export function ShawlDetailGallery({
   const [availabilityFilter, setAvailabilityFilter] = useState<AvailabilityFilter>("all");
   const [sizeFilter, setSizeFilter] = useState("all");
   const [colorFilter, setColorFilter] = useState("all");
+  const [randomOffsets, setRandomOffsets] = useState<Record<CollectionCategory, number>>({
+    "traditional-choices": 0,
+    masterworks: 0,
+    "collectors-pieces": 0,
+  });
+
+  useEffect(() => {
+    if (collectionShawls.length === 0) return;
+    const next: Record<CollectionCategory, number> = {
+      "traditional-choices": 0,
+      masterworks: 0,
+      "collectors-pieces": 0,
+    };
+    for (const category of COLLECTION_CATEGORIES) {
+      const candidates = collectionShawls.filter(
+        (item) => item.category === category.key && Boolean(item.mainImage?.src),
+      );
+      if (candidates.length > 1) {
+        next[category.key] = Math.floor(Math.random() * candidates.length);
+      }
+    }
+    setRandomOffsets(next);
+  }, [collectionShawls]);
 
   const detailLabels = [
     ["Fringe detail", "Placeholder for macro of hand-finished fringe"],
@@ -505,10 +530,19 @@ export function ShawlDetailGallery({
           <div
             role="tablist"
             aria-label="Collection categories"
-            className="mt-8 flex flex-wrap gap-2 border-b border-border pb-4"
+            className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-3 md:gap-4"
           >
             {COLLECTION_CATEGORIES.map((category) => {
               const selected = activeCategory === category.key;
+              const categoryItems = filterableShawls.filter(
+                (item) => item.category === category.key && Boolean(item.mainImage?.src),
+              );
+              const coverItem =
+                categoryItems.length > 0
+                  ? categoryItems[(randomOffsets[category.key] ?? 0) % categoryItems.length]
+                  : undefined;
+              const count = categoryCounts[category.key];
+
               return (
                 <button
                   key={category.key}
@@ -517,13 +551,44 @@ export function ShawlDetailGallery({
                   aria-selected={selected}
                   onClick={() => handleSelectCategory(category.key)}
                   className={cn(
-                    "border px-4 py-2 eyebrow transition-colors",
+                    "group relative aspect-[3/4] w-full overflow-hidden border text-left transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4",
                     selected
-                      ? "border-slate bg-slate !text-paper"
-                      : "border-border bg-paper/70 text-muted-foreground hover:border-foreground hover:text-foreground",
+                      ? "border-slate ring-2 ring-slate ring-offset-2 ring-offset-paper"
+                      : "border-border opacity-90 hover:opacity-100",
                   )}
                 >
-                  {category.label} ({categoryCounts[category.key]})
+                  {coverItem?.mainImage?.src ? (
+                    <>
+                      <img
+                        src={coverItem.mainImage.src}
+                        alt={`${category.label} — ${coverItem.title}`}
+                        className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+                      />
+                      <div
+                        aria-hidden
+                        className="absolute inset-0 bg-gradient-to-t from-slate/85 via-slate/20 to-transparent"
+                      />
+                      <div className="absolute inset-x-0 bottom-0 p-5 text-paper md:p-6">
+                        <p className="font-display text-2xl leading-tight md:text-3xl">
+                          {category.label}
+                        </p>
+                        <p className="mt-1 eyebrow !text-paper/80">
+                          {count} {count === 1 ? "piece" : "pieces"}
+                        </p>
+                      </div>
+                    </>
+                  ) : (
+                    <div className="placeholder-slot flex h-full w-full flex-col items-center justify-center p-6 text-center">
+                      <p className="font-display text-2xl text-foreground md:text-3xl">
+                        {category.label}
+                      </p>
+                      <p className="mt-2 eyebrow text-muted-foreground">
+                        {count > 0
+                          ? `${count} ${count === 1 ? "piece" : "pieces"}`
+                          : "Collection forthcoming"}
+                      </p>
+                    </div>
+                  )}
                 </button>
               );
             })}

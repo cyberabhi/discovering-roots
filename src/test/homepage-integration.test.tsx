@@ -395,13 +395,14 @@ describe("homepage content integration", () => {
     expect(screen.queryByText("1 of 1")).not.toBeInTheDocument();
     expect(screen.queryByText("Hidden Draft Shawl")).not.toBeInTheDocument();
 
-    // Three categories rendered, Traditional Choices active by default
-    expect(screen.getByRole("tab", { name: "Traditional Choices (5)" })).toHaveAttribute(
+    // Three image-backed categories rendered, Traditional Choices active by default, placeholder for empty Collector's Pieces
+    expect(screen.getByRole("tab", { name: /Traditional Choices/i })).toHaveAttribute(
       "aria-selected",
       "true",
     );
-    expect(screen.getByRole("tab", { name: "Masterworks (1)" })).toBeVisible();
-    expect(screen.getByRole("tab", { name: "Collector's Pieces (0)" })).toBeVisible();
+    expect(screen.getByRole("tab", { name: /Masterworks/i })).toBeVisible();
+    expect(screen.getByRole("tab", { name: /Collector's Pieces/i })).toBeVisible();
+    expect(screen.getByText("Collection forthcoming")).toBeVisible();
 
     expect(screen.getByText("Published Shawl 1")).toBeVisible();
     expect(screen.getByText("Published Shawl 4")).toBeVisible();
@@ -424,8 +425,8 @@ describe("homepage content integration", () => {
     expect(screen.getByText("Published Shawl 1")).toBeVisible();
     expect(screen.queryByText("Published Shawl 3")).not.toBeInTheDocument();
 
-    // Switch to Masterworks category tab
-    fireEvent.click(screen.getByRole("tab", { name: "Masterworks (1)" }));
+    // Switch to Masterworks category panel
+    fireEvent.click(screen.getByRole("tab", { name: /Masterworks/i }));
     expect(screen.getByText("Masterwork Barati Edition")).toBeVisible();
     expect(screen.queryByText("Published Shawl 1")).not.toBeInTheDocument();
 
