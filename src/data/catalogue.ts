@@ -1,3 +1,4 @@
+import { COLLECTORS_SHAWLS } from "./collectors";
 import { MASTERWORKS_SHAWLS } from "./masterworks";
 
 export type CollectionCategory = "traditional-choices" | "masterworks" | "collectors-pieces";
@@ -611,6 +612,7 @@ export const TRADITIONAL_CATALOGUE_SHAWLS: CatalogueShawl[] = [
 export const CATALOGUE_SHAWLS: CatalogueShawl[] = [
   ...TRADITIONAL_CATALOGUE_SHAWLS,
   ...MASTERWORKS_SHAWLS,
+  ...COLLECTORS_SHAWLS,
 ];
 
 export function filterCatalogueShawls(
