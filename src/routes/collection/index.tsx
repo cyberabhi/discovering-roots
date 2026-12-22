@@ -92,7 +92,7 @@ function CollectionCard({ shawl }: { shawl: CatalogueShawl }) {
               className="absolute inset-0 h-full w-full object-cover opacity-0 transition-all duration-700 ease-out group-hover:scale-[1.03] group-hover:opacity-100"
             />
           )}
-          {shawl.needsOwnerConfirmation && (
+          {shawl.editorialStatus !== "published" && shawl.needsOwnerConfirmation && (
             <div className="absolute left-2.5 top-2.5">
               <span className="border border-brass/50 bg-cashmere/95 px-2 py-0.5 text-[0.65rem] uppercase tracking-[0.14em] text-slate">
                 Draft review

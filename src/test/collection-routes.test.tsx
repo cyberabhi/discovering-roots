@@ -156,6 +156,44 @@ describe("Editorial shawl catalogue and bag", () => {
     expect(screen.getByText("Showing 1 of 39 unique pieces")).toBeVisible();
   });
 
+  it("omits the Draft review badge on /collection once a shawl is published", async () => {
+    const catalogueFn = await import("@/lib/catalogue.functions");
+    const publishedShawl = {
+      ...TRADITIONAL_CATALOGUE_SHAWLS[1]!,
+      editorialStatus: "published" as const,
+      needsOwnerConfirmation: true,
+    };
+    const spy = vi.spyOn(catalogueFn, "collectionShawlsQuery").mockImplementationOnce(
+      () =>
+        ({
+          queryKey: ["collection-shawls", "published-test"],
+          queryFn: async () => ({
+            source: "sanity" as const,
+            preview: false,
+            notice: null,
+            collection: {
+              eyebrow: "Basohali Pashmina Archive",
+              title: "Woven one at a time.",
+              intro: "Natural light plates.",
+            },
+            shawls: [publishedShawl],
+          }),
+        }) as unknown as ReturnType<typeof catalogueFn.collectionShawlsQuery>,
+    );
+
+    const router = createRouter({
+      routeTree,
+      context: { queryClient: new QueryClient() },
+      history: createMemoryHistory({ initialEntries: ["/collection"] }),
+    });
+    await router.load();
+    render(<RouterProvider router={router} />);
+
+    expect(await screen.findByText(publishedShawl.title)).toBeVisible();
+    expect(screen.queryByText(/Draft review/i)).not.toBeInTheDocument();
+    spy.mockRestore();
+  });
+
   it("renders The Barati editorial spotlight and verified credits", async () => {
     const router = createRouter({
       routeTree,

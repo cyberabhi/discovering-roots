@@ -152,15 +152,17 @@ function ProductDetailPage() {
             <span className="truncate text-foreground">{shawl.title}</span>
           </nav>
 
-          {shawl.needsOwnerConfirmation && shawl.reviewNote && (
-            <div
-              role="note"
-              className="mt-6 border border-brass/50 bg-cashmere/70 px-4 py-3 text-xs leading-relaxed text-foreground"
-            >
-              <strong className="uppercase tracking-[0.14em]">Draft catalogue note:</strong>{" "}
-              {shawl.reviewNote}
-            </div>
-          )}
+          {shawl.editorialStatus !== "published" &&
+            shawl.needsOwnerConfirmation &&
+            shawl.reviewNote && (
+              <div
+                role="note"
+                className="mt-6 border border-brass/50 bg-cashmere/70 px-4 py-3 text-xs leading-relaxed text-foreground"
+              >
+                <strong className="uppercase tracking-[0.14em]">Draft catalogue note:</strong>{" "}
+                {shawl.reviewNote}
+              </div>
+            )}
 
           <div className="mt-8 grid gap-10 lg:grid-cols-12 lg:gap-14">
             <div className="lg:col-span-7">
