@@ -1,3 +1,5 @@
+import { MASTERWORKS_SHAWLS } from "./masterworks";
+
 export type CollectionCategory = "traditional-choices" | "masterworks" | "collectors-pieces";
 
 export type AvailabilityFilter = "all" | "available" | "out_of_stock";
@@ -74,7 +76,7 @@ export interface CatalogueShawl {
     raw: string;
     width: number;
     height: number;
-    unit: "in" | "m";
+    unit: "in" | "m" | "cm";
   };
   material: string[];
   colors: string[];
@@ -122,7 +124,7 @@ const DEFAULT_SHIPPING =
  * ("09-12-2026 OVER SIZE WRAP.pdf"). Ambiguities (Pages 7 vs 8 and Page 9's
  * 150" x 90" size) are preserved and flagged for owner confirmation.
  */
-export const CATALOGUE_SHAWLS: CatalogueShawl[] = [
+export const TRADITIONAL_CATALOGUE_SHAWLS: CatalogueShawl[] = [
   {
     productId: "dr-shawl-01",
     slug: "naturally-beautiful-madder-ivory",
@@ -604,6 +606,11 @@ export const CATALOGUE_SHAWLS: CatalogueShawl[] = [
     reviewNote:
       'Flagged for owner verification: PDF page 9 lists an unusual 150" × 90" size and mentions Madder carrot yarn, whereas photographs show dark taupe/brown border stripes. Preserved verbatim without alteration.',
   },
+];
+
+export const CATALOGUE_SHAWLS: CatalogueShawl[] = [
+  ...TRADITIONAL_CATALOGUE_SHAWLS,
+  ...MASTERWORKS_SHAWLS,
 ];
 
 export function filterCatalogueShawls(

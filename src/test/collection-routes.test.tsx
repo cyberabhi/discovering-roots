@@ -4,9 +4,11 @@ import { act, fireEvent, render, renderHook, screen } from "@testing-library/rea
 import { describe, expect, it, vi } from "vitest";
 import {
   CATALOGUE_SHAWLS,
+  TRADITIONAL_CATALOGUE_SHAWLS,
   filterCatalogueShawls,
   findCatalogueShawlBySlug,
 } from "@/data/catalogue";
+import { MASTERWORKS_SHAWLS } from "@/data/masterworks";
 import { BagProvider, useBag } from "@/lib/bag";
 import { formatInr } from "@/lib/format";
 import { mapCmsShawlToCatalogue } from "@/lib/sanity/catalogue.server";
@@ -45,8 +47,10 @@ vi.mock("@/lib/catalogue.functions", async () => {
 });
 
 describe("Editorial shawl catalogue and bag", () => {
-  it("preserves all eight PDF catalogue entries and flagged values verbatim", () => {
-    expect(CATALOGUE_SHAWLS).toHaveLength(8);
+  it("preserves all Traditional Choices and Masterworks PDF catalogue entries", () => {
+    expect(TRADITIONAL_CATALOGUE_SHAWLS).toHaveLength(8);
+    expect(MASTERWORKS_SHAWLS).toHaveLength(24);
+    expect(CATALOGUE_SHAWLS).toHaveLength(32);
     expect(findCatalogueShawlBySlug("the-barati")?.priceInr).toBe(250000);
     expect(findCatalogueShawlBySlug("natural-two-tone-chus-mish-52x110")?.dimensions.raw).toBe(
       '52" × 110"',
@@ -60,17 +64,25 @@ describe("Editorial shawl catalogue and bag", () => {
     expect(findCatalogueShawlBySlug("madder-natural-beige-chus-mish")?.needsOwnerConfirmation).toBe(
       true,
     );
+    expect(findCatalogueShawlBySlug("mw-stole-haldi-the-golden-ritual")?.dimensions.raw).toBe(
+      "72 cm × 200 cm",
+    );
+    expect(findCatalogueShawlBySlug("mw-shawl-naturally-grey-quietly-rare")?.dimensions.raw).toBe(
+      "1 m × 2 m",
+    );
   });
 
   it("formats INR using Indian numbering and filters pieces accurately", () => {
     expect(formatInr(250000)).toBe("₹2,50,000");
     expect(formatInr(65000)).toBe("₹65,000");
 
-    expect(filterCatalogueShawls(CATALOGUE_SHAWLS, "all")).toHaveLength(8);
-    expect(filterCatalogueShawls(CATALOGUE_SHAWLS, "natural-shades")).toHaveLength(8);
-    expect(filterCatalogueShawls(CATALOGUE_SHAWLS, "two-tone-weaves")).toHaveLength(6);
-    expect(filterCatalogueShawls(CATALOGUE_SHAWLS, "embroidered-pieces")).toHaveLength(5);
-    expect(filterCatalogueShawls(CATALOGUE_SHAWLS, "chus-mish")).toHaveLength(7);
+    expect(filterCatalogueShawls(TRADITIONAL_CATALOGUE_SHAWLS, "all")).toHaveLength(8);
+    expect(filterCatalogueShawls(TRADITIONAL_CATALOGUE_SHAWLS, "natural-shades")).toHaveLength(8);
+    expect(filterCatalogueShawls(TRADITIONAL_CATALOGUE_SHAWLS, "two-tone-weaves")).toHaveLength(6);
+    expect(filterCatalogueShawls(TRADITIONAL_CATALOGUE_SHAWLS, "embroidered-pieces")).toHaveLength(
+      5,
+    );
+    expect(filterCatalogueShawls(TRADITIONAL_CATALOGUE_SHAWLS, "chus-mish")).toHaveLength(7);
   });
 
   it("prevents duplicate bag entries for a unique quantity-1 shawl", () => {
@@ -119,17 +131,24 @@ describe("Editorial shawl catalogue and bag", () => {
     await router.load();
     render(<RouterProvider router={router} />);
 
-    expect(await screen.findByText("Showing 8 of 8 unique pieces")).toBeVisible();
+    expect(await screen.findByText("Showing 32 of 32 unique pieces")).toBeVisible();
     expect(screen.queryByText(/1 of 1/i)).not.toBeInTheDocument();
     expect(screen.getByRole("tab", { name: "Traditional Choices (8)" })).toBeVisible();
-    expect(screen.getByRole("tab", { name: "Masterworks (0)" })).toBeVisible();
+    expect(screen.getByRole("tab", { name: "Masterworks (24)" })).toBeVisible();
     expect(screen.getByRole("tab", { name: "Collector's Pieces (0)" })).toBeVisible();
 
-    fireEvent.click(screen.getByRole("button", { name: "Embroidered Pieces" }));
-    expect(screen.getByText("Showing 5 of 8 unique pieces")).toBeVisible();
+    fireEvent.click(screen.getByRole("tab", { name: "Masterworks (24)" }));
+    expect(screen.getByText("Showing 24 of 32 unique pieces")).toBeVisible();
 
+    fireEvent.change(screen.getByLabelText("Filter by size"), {
+      target: { value: "72 cm × 200 cm" },
+    });
+    expect(screen.getByText("Showing 14 of 32 unique pieces")).toBeVisible();
+
+    fireEvent.click(screen.getByRole("tab", { name: "Traditional Choices (8)" }));
+    fireEvent.click(screen.getByRole("button", { name: "Embroidered Pieces" }));
     fireEvent.change(screen.getByLabelText("Filter by size"), { target: { value: '48" × 95"' } });
-    expect(screen.getByText("Showing 1 of 8 unique pieces")).toBeVisible();
+    expect(screen.getByText("Showing 1 of 32 unique pieces")).toBeVisible();
   });
 
   it("renders The Barati editorial spotlight and verified credits", async () => {

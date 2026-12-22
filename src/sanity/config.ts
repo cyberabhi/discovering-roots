@@ -5,6 +5,7 @@ import { structureTool } from "sanity/structure";
 import { chapters as demoChapters } from "@/data/chapters";
 import { JOURNEY_STEPS } from "./journey";
 import { wrapShawlPublishAction } from "./actions";
+import { masterworksImportTool } from "./masterworks-import/tool";
 import { visualPageTool } from "./puck/tool";
 import { schemaTypes } from "./schemaTypes";
 import { studioStructure } from "./structure";
@@ -100,7 +101,7 @@ export const studioConfig = defineConfig({
   plugins: [
     definePlugin({
       name: "discovering-roots-visual-page-editor",
-      tools: [visualPageTool],
+      tools: [visualPageTool, masterworksImportTool],
     })(),
     structureTool({ structure: studioStructure }),
     presentationTool({

@@ -142,7 +142,9 @@ export function mapCmsShawlToCatalogue(
   const rawWidth = raw.dimensionsStructured?.width ?? fallback?.dimensions.width ?? 0;
   const rawHeight = raw.dimensionsStructured?.height ?? fallback?.dimensions.height ?? 0;
   const rawUnit =
-    raw.dimensionsStructured?.unit === "m" ? "m" : (fallback?.dimensions.unit ?? "in");
+    raw.dimensionsStructured?.unit === "m" || raw.dimensionsStructured?.unit === "cm"
+      ? raw.dimensionsStructured.unit
+      : (fallback?.dimensions.unit ?? "in");
 
   const embroideryDetails = raw.embroideryDetails?.trim() || fallback?.embroideryDetails;
   const reviewNote = raw.editorialNotes?.trim() || fallback?.reviewNote;
