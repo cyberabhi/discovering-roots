@@ -7,9 +7,10 @@ const DEFAULT_SHIPPING =
   "Museum-grade archival wrapping and insured priority courier dispatch from Jammu & Kashmir. Domestic India and international delivery zones are configurable prior to checkout; international shipments may incur local customs duties upon import.";
 
 /**
- * 7 Collector's Pieces extracted verbatim from:
- * "Collectors Pieces PASHMINA SHAWL & STOLE.pdf" (7 pages, all listed at 1 m × 2 m).
- * Prices in INR are not listed in the PDF and remain unset (`needsOwnerConfirmation: true`)
+ * 10 Collector's Pieces extracted verbatim from:
+ * - "Collectors Pieces PASHMINA SHAWL & STOLE.pdf" (7 shawls, 1 m × 2 m)
+ * - "Collectors Pieces PASHMINA STOLE..pdf" (3 stoles, 72 cm × 200 cm)
+ * Prices in INR are not listed in the PDFs and remain unset (`needsOwnerConfirmation: true`)
  * until confirmed and published by the owner in Sanity Studio.
  */
 export const COLLECTORS_SHAWLS: CatalogueShawl[] = [
@@ -446,5 +447,188 @@ export const COLLECTORS_SHAWLS: CatalogueShawl[] = [
     editorialStatus: "draft",
     needsOwnerConfirmation: true,
     reviewNote: "Collector's Pieces PDF p.7 (1 m × 2 m). Add verified INR price before publishing.",
+  },
+  {
+    productId: "dr-mw-stole-01",
+    slug: "mw-stole-woven-slowly-quietly-embroidered",
+    pdfPage: 1,
+    category: "collectors-pieces",
+    availabilityStatus: "available",
+    title: "Woven Slowly. Quietly Embroidered.",
+    subtitle:
+      "Natural ivory Pashmina stole with madder red border & circular embroidery · 72 cm × 200 cm",
+    editorialDescription:
+      "A study in natural colour, geometric rhythm, and understated craftsmanship. Woven in a soft natural ivory Pashmina, this stole brings together the warmth of botanical madder red with delicate hand-embroidered details. A geometric language of circles, diamonds, and fine vertical lines creates a subtle rhythm across the weave, while hand-embroidered madder red circles sit gracefully along the red border, framing all four sides with quiet definition.",
+    dimensions: { raw: "72 cm × 200 cm", width: 72, height: 200, unit: "cm" },
+    material: ["100% Pure Natural Ivory Pashmina", "100% Botanical Madder Dye"],
+    colors: ["Natural Ivory", "Madder Red"],
+    weaveTechnique: "Handwoven Pashmina with Four-Sided Madder Border",
+    embroideryDetails:
+      "Hand-Embroidered Geometric Circles, Diamonds & Linear Motifs along a four-sided madder red border with circular accents.",
+    artisanCredits: {
+      verified: false,
+      note: "Collector's Pieces Stole edition; individual artisan attribution pending confirmation.",
+    },
+    careInstructions: COLLECTORS_CARE,
+    shippingSummary: DEFAULT_SHIPPING,
+    mainImage: {
+      src: "/images/masterworks/stole/page-01/img-03.jpg",
+      alt: "Natural ivory Pashmina stole with four-sided madder red border hanging full length in daylight",
+      caption: "Full hanging view showing four-sided madder red border",
+      viewType: "hanging",
+    },
+    gallery: [
+      {
+        src: "/images/masterworks/stole/page-01/img-01.jpg",
+        alt: "Natural ivory stole draped gently revealing hand-embroidered madder red circle motifs along border",
+        caption: "Natural-light drape showing embroidered border rhythm",
+        viewType: "drape",
+      },
+      {
+        src: "/images/masterworks/stole/page-01/img-04.jpg",
+        alt: "Close-up of hand-embroidered madder red circles and geometric linear border stitches",
+        caption: "Macro detail of geometric circular needlework & fringed edge",
+        viewType: "detail",
+      },
+      {
+        src: "/images/masterworks/stole/page-01/img-02.jpg",
+        alt: "Folded view of Woven Slowly Quietly Embroidered ivory Pashmina stole on carved dark tray",
+        caption: "Folded profile highlighting border symmetry",
+        viewType: "folded",
+      },
+    ],
+    filters: {
+      naturalShades: true,
+      twoToneWeaves: false,
+      embroideredPieces: true,
+      chusMish: false,
+    },
+    isFeaturedSpotlight: false,
+    editorialStatus: "draft",
+    needsOwnerConfirmation: true,
+    reviewNote:
+      "Collector's Pieces Stole PDF p.1 (72 cm × 200 cm). Add verified INR price before publishing.",
+  },
+  {
+    productId: "dr-mw-stole-11",
+    slug: "mw-stole-the-climbing-tendril",
+    pdfPage: 2,
+    category: "collectors-pieces",
+    availabilityStatus: "available",
+    title: "The Climbing Tendril",
+    subtitle:
+      "Chashm-e-Bulbul diamond weave with madder-dyed climbing creeper embroidery · 72 cm × 200 cm",
+    editorialDescription:
+      "In nature, geometry and organic growth always find a way to coexist. The intricate Chashm-e-Bulbul (eye of the nightingale) diamond weave interweaves two distinct shades of natural yarn to form a luminous, textured backdrop grounded by structured, handwoven madder-red stripes. Across this steady grid, hand-embroidered creepers climb needleful by needleful in two complementary tones of madder-dyed thread.",
+    dimensions: { raw: "72 cm × 200 cm", width: 72, height: 200, unit: "cm" },
+    material: ["100% Pure Natural Pashmina", "100% Botanical Madder Root Dye"],
+    colors: ["Natural Two-Tone Base", "Madder Root Red"],
+    weaveTechnique: "Chashm-e-Bulbul (Nightingale Eye) Diamond Weave with Linear Stripes",
+    embroideryDetails:
+      "Two-tone hand-embroidered climbing creeper leaf and tendril motifs across madder-red stripes.",
+    artisanCredits: {
+      verified: false,
+      note: "Collector's Pieces Stole edition; individual artisan attribution pending confirmation.",
+    },
+    careInstructions: COLLECTORS_CARE,
+    shippingSummary: DEFAULT_SHIPPING,
+    mainImage: {
+      src: "/images/masterworks/stole/page-11/img-03.jpg",
+      alt: "The Climbing Tendril Chashm-e-Bulbul diamond weave stole with madder-red creeper embroidery hanging full length",
+      caption: "Full hanging view showing madder grid & climbing creeper embroidery",
+      viewType: "hanging",
+    },
+    gallery: [
+      {
+        src: "/images/masterworks/stole/page-11/img-04.jpg",
+        alt: "Daylight drape showing climbing madder red vines embroidered across textured Pashmina",
+        caption: "Soft drape showing two-tone madder vine embroidery",
+        viewType: "drape",
+      },
+      {
+        src: "/images/masterworks/stole/page-11/img-02.jpg",
+        alt: "Macro detail of Chashm-e-Bulbul weave and climbing leaf stitches along red stripes",
+        caption: "Macro needlework and Nightingale Eye diamond weave study",
+        viewType: "detail",
+      },
+      {
+        src: "/images/masterworks/stole/page-11/img-01.jpg",
+        alt: "Folded view of The Climbing Tendril stole showing madder-striped border on dark carved tray",
+        caption: "Folded view revealing striped grid and corner motif",
+        viewType: "folded",
+      },
+    ],
+    filters: {
+      naturalShades: true,
+      twoToneWeaves: true,
+      embroideredPieces: true,
+      chusMish: false,
+    },
+    isFeaturedSpotlight: false,
+    editorialStatus: "draft",
+    needsOwnerConfirmation: true,
+    reviewNote:
+      "Collector's Pieces Stole PDF p.2 (72 cm × 200 cm). Add verified INR price before publishing.",
+  },
+  {
+    productId: "dr-cp-stole-03",
+    slug: "cp-naturally-textured-artfully-woven",
+    pdfPage: 3,
+    category: "collectors-pieces",
+    availabilityStatus: "available",
+    title: "Naturally Textured. Artfully Woven.",
+    subtitle:
+      "Chamba Rumal inspired double-sided Dorukha embroidery on earthy grey checked Pashmina · 72 cm × 200 cm",
+    editorialDescription:
+      "A quiet expression of natural colour and geometric rhythm, inspired by the sacred visual language of Chamba Rumal. Woven in a soft natural beige tone defined by a delicate grid of earthy grey lines, this stole brings together hand-embroidered geometric motifs in muted green, deep red, and touches of festive orange—executed in the traditional double-sided Dorukha technique so every stitch is mirrored on both sides.",
+    dimensions: { raw: "72 cm × 200 cm", width: 72, height: 200, unit: "cm" },
+    material: ["100% Pure Natural Beige Pashmina with Earthy Grey Grid Checks"],
+    colors: ["Natural Beige", "Earthy Grey Checks", "Muted Green", "Deep Red & Warm Orange"],
+    weaveTechnique: "Fine Earthy Grey Checked Natural Pashmina",
+    embroideryDetails:
+      "Double-sided (Dorukha) hand-embroidered motifs inspired by Chamba Rumal folk and geometric visual language.",
+    artisanCredits: {
+      verified: false,
+      note: "Collector's edition celebrating double-sided Dorukha embroidery & Chamba Rumal visual heritage.",
+    },
+    careInstructions: COLLECTORS_CARE,
+    shippingSummary: DEFAULT_SHIPPING,
+    mainImage: {
+      src: "/images/collectors/stole-page-03/img-04.jpg",
+      alt: "Full-length hanging view of beige checked Pashmina stole with double-sided Dorukha geometric motifs",
+      caption: "Full hanging view showing fine earthy grey check grid & mirrored motifs",
+      viewType: "hanging",
+    },
+    gallery: [
+      {
+        src: "/images/collectors/stole-page-03/img-01.jpg",
+        alt: "Upper rod-draped fold highlighting reversible Dorukha geometric embroidery and fringed edge",
+        caption: "Natural-light rod drape showing reversible Dorukha motifs",
+        viewType: "drape",
+      },
+      {
+        src: "/images/collectors/stole-page-03/img-02.jpg",
+        alt: "Macro detail of muted green, deep red, and festive orange floral geometry over earthy grey checks",
+        caption: "Macro close-up of Chamba Rumal inspired Dorukha needlework",
+        viewType: "detail",
+      },
+      {
+        src: "/images/collectors/stole-page-03/img-03.jpg",
+        alt: "Slanted daylight drape showcasing grid check rhythm and bordered geometric spacing",
+        caption: "Drape study showing grid balance & small edge tassels",
+        viewType: "folded",
+      },
+    ],
+    filters: {
+      naturalShades: true,
+      twoToneWeaves: true,
+      embroideredPieces: true,
+      chusMish: false,
+    },
+    isFeaturedSpotlight: false,
+    editorialStatus: "draft",
+    needsOwnerConfirmation: true,
+    reviewNote:
+      "Collector's Pieces Stole PDF p.3 (72 cm × 200 cm). Add verified INR price before publishing.",
   },
 ];

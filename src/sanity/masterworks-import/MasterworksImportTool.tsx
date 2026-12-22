@@ -64,7 +64,7 @@ async function upsertDraft(
     await client.createIfNotExists({ _id: draftId, _type: docType, ...fields });
     return "created";
   }
-  await client.patch(existing._id).setIfMissing(fields).commit();
+  await client.patch(existing._id).set({ category: "masterworks" }).setIfMissing(fields).commit();
   return "patched";
 }
 
@@ -150,6 +150,9 @@ export function MasterworksImportTool(_props: { tool: Tool }) {
           colors: item.colors,
           weaveTechnique: item.weaveTechnique,
           ...(item.embroideryDetails ? { embroideryDetails: item.embroideryDetails } : {}),
+          ...(item.artisanCredits?.designer
+            ? { designerCredit: item.artisanCredits.designer }
+            : {}),
           careInstructions: item.careInstructions,
           shippingInfo: item.shippingSummary,
           filterTags: item.filters,
@@ -183,11 +186,11 @@ export function MasterworksImportTool(_props: { tool: Tool }) {
         </p>
         <h1 className="mt-2 text-2xl font-semibold">Import Masterworks PDF Drafts & Photos</h1>
         <p className="mt-2 text-sm leading-relaxed text-slate-600">
-          Uploads the 95 extracted Masterworks photographs into Sanity Assets (deduplicated) and
-          populates <strong>Collection → Masterworks</strong> with all <strong>24 articles</strong>{" "}
-          (14 Pashmina Stoles · 72 cm × 200 cm, and 10 Pashmina Shawls · 1 m × 2 m) as{" "}
-          <strong>drafts</strong>. Existing edits and prices are preserved using{" "}
-          <code>setIfMissing</code>, and nothing is auto-published.
+          Uploads extracted Masterworks photographs into Sanity Assets (deduplicated) and populates{" "}
+          <strong>Collection → Masterworks</strong> with all{" "}
+          <strong>{MASTERWORKS_SHAWLS.length} articles</strong> (14 Pashmina Stoles · 72 cm × 200
+          cm, and 10 Pashmina Shawls · 1 m × 2 m) as <strong>drafts</strong>. Existing edits and
+          prices are preserved using <code>setIfMissing</code>, and nothing is auto-published.
         </p>
       </div>
 

@@ -10,7 +10,10 @@ interface ImportStatusDoc {
 }
 
 function normalizedAssetName(src: string): string {
-  return `cp-${src.replace(/^\/images\/collectors\//, "").replace(/\//g, "-")}`;
+  if (src.startsWith("/images/collectors/")) {
+    return `cp-${src.replace(/^\/images\/collectors\//, "").replace(/\//g, "-")}`;
+  }
+  return src.replace(/^\/images\//, "").replace(/\//g, "-");
 }
 
 async function ensureBrowserImageAsset(
@@ -64,7 +67,11 @@ async function upsertDraft(
     await client.createIfNotExists({ _id: draftId, _type: docType, ...fields });
     return "created";
   }
-  await client.patch(existing._id).setIfMissing(fields).commit();
+  await client
+    .patch(existing._id)
+    .set({ category: "collectors-pieces" })
+    .setIfMissing(fields)
+    .commit();
   return "patched";
 }
 
@@ -189,11 +196,12 @@ export function CollectorsImportTool(_props: { tool: Tool }) {
           Import Collector&apos;s Pieces PDF Drafts &amp; Photos
         </h1>
         <p className="mt-2 text-sm leading-relaxed text-slate-600">
-          Uploads the 28 extracted Collector&apos;s Pieces photographs into Sanity Assets
-          (deduplicated) and populates <strong>Collection → Collector&apos;s Pieces</strong> with
-          all <strong>{COLLECTORS_SHAWLS.length} archival editions</strong> (1 m × 2 m) as{" "}
-          <strong>drafts</strong>. Existing edits and prices are preserved using{" "}
-          <code>setIfMissing</code>, and nothing is auto-published.
+          Uploads extracted Collector&apos;s Pieces photographs into Sanity Assets (deduplicated)
+          and populates <strong>Collection → Collector&apos;s Pieces</strong> with all{" "}
+          <strong>{COLLECTORS_SHAWLS.length} archival editions</strong> (7 shawls · 1 m × 2 m, and 3
+          stoles · 72 cm × 200 cm) as <strong>drafts</strong>. Existing edits and prices are
+          preserved using <code>setIfMissing</code> (while ensuring re-categorized stoles move
+          cleanly to Collector&apos;s Pieces), and nothing is auto-published.
         </p>
       </div>
 

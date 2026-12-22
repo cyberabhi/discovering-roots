@@ -1,14 +1,14 @@
 import type { CatalogueShawl } from "./catalogue";
 
 const DEFAULT_CARE =
-  "Air gently in shade after wear. Dry-clean only with a specialist textile conservator; store folded in breathable unbleached muslin away from direct light and moisture.";
+  "Air gently in shade after wear and store folded in breathable unbleached muslin away from direct light and moisture. Hand-wash gently with mild shampoo or soap-nut (reetha) water, lay flat to dry wrinkle-free, and press lightly at normal temperature while slightly damp. Store alongside muslin or cotton pouches of dried lavender, rosemary, thyme, cloves, or thoroughly dried citrus peel to deter moths and inspect periodically.";
 
 const DEFAULT_SHIPPING =
   "Dispatched from Jammu & Kashmir in archival muslin packaging. Domestic India and international shipping rates are configured per destination; international orders may incur local customs duties upon import.";
 
 /**
  * 24 Masterworks articles extracted from:
- * - "Master Works PASHMINA STOLE (1).pdf" (14 stoles, 72 cm × 200 cm)
+ * - "Master Works PASHMINA STOLE ..pdf" (14 stoles, 72 cm × 200 cm)
  * - "Master Works PASHMINA SHAWL..pdf" (10 shawls, 1 m × 2 m)
  *
  * Neither PDF lists INR prices yet; `needsOwnerConfirmation: true` flags each piece
@@ -18,63 +18,6 @@ export const MASTERWORKS_SHAWLS: CatalogueShawl[] = [
   // =========================================================================
   // Masterworks — Pashmina Stoles (14 articles · 72 cm × 200 cm)
   // =========================================================================
-  {
-    productId: "dr-mw-stole-01",
-    slug: "mw-stole-woven-slowly-quietly-embroidered",
-    pdfPage: 1,
-    category: "masterworks",
-    availabilityStatus: "available",
-    title: "Woven Slowly. Quietly Embroidered.",
-    subtitle:
-      "Natural ivory Pashmina stole with madder red border & circular embroidery · 72 cm × 200 cm",
-    editorialDescription:
-      "A study in natural colour, geometric rhythm, and understated craftsmanship. Woven in a soft natural ivory Pashmina, this stole brings together the warmth of botanical madder red with delicate hand-embroidered details. A geometric language of circles, diamonds, and fine vertical lines creates a subtle rhythm across the weave, while hand-embroidered madder red circles sit gracefully along the red border, framing all four sides with quiet definition.",
-    dimensions: { raw: "72 cm × 200 cm", width: 72, height: 200, unit: "cm" },
-    material: ["100% Pure Natural Ivory Pashmina", "100% Botanical Madder Dye"],
-    colors: ["Natural Ivory", "Madder Red"],
-    weaveTechnique: "Handwoven Pashmina with Four-Sided Madder Border",
-    embroideryDetails:
-      "Hand-Embroidered Geometric Circles, Diamonds & Linear Motifs along a four-sided madder red border with circular accents.",
-    careInstructions: DEFAULT_CARE,
-    shippingSummary: DEFAULT_SHIPPING,
-    mainImage: {
-      src: "/images/masterworks/stole/page-01/img-03.jpg",
-      alt: "Natural ivory Pashmina stole with four-sided madder red border hanging full length in daylight",
-      caption: "Full hanging view showing four-sided madder red border",
-      viewType: "hanging",
-    },
-    gallery: [
-      {
-        src: "/images/masterworks/stole/page-01/img-01.jpg",
-        alt: "Natural ivory stole draped gently revealing hand-embroidered madder red circle motifs along border",
-        caption: "Natural-light drape showing embroidered border rhythm",
-        viewType: "drape",
-      },
-      {
-        src: "/images/masterworks/stole/page-01/img-04.jpg",
-        alt: "Close-up of hand-embroidered madder red circles and geometric linear border stitches",
-        caption: "Macro detail of geometric circular needlework & fringed edge",
-        viewType: "detail",
-      },
-      {
-        src: "/images/masterworks/stole/page-01/img-02.jpg",
-        alt: "Folded view of Woven Slowly Quietly Embroidered ivory Pashmina stole on carved dark tray",
-        caption: "Folded profile highlighting border symmetry",
-        viewType: "folded",
-      },
-    ],
-    filters: {
-      naturalShades: true,
-      twoToneWeaves: false,
-      embroideredPieces: true,
-      chusMish: false,
-    },
-    isFeaturedSpotlight: false,
-    editorialStatus: "draft",
-    needsOwnerConfirmation: true,
-    reviewNote:
-      "Masterworks Stole PDF p.1 (72 cm × 200 cm). Add verified INR price before publishing.",
-  },
   {
     productId: "dr-mw-stole-02",
     slug: "mw-stole-naturally-beautiful-artfully-woven",
@@ -571,63 +514,6 @@ export const MASTERWORKS_SHAWLS: CatalogueShawl[] = [
       "Masterworks Stole PDF p.10 (72 cm × 200 cm) supplies 3 photographs. Add verified INR price before publishing.",
   },
   {
-    productId: "dr-mw-stole-11",
-    slug: "mw-stole-the-climbing-tendril",
-    pdfPage: 11,
-    category: "masterworks",
-    availabilityStatus: "available",
-    title: "The Climbing Tendril",
-    subtitle:
-      "Chashm-e-Bulbul diamond weave with madder-dyed climbing creeper embroidery · 72 cm × 200 cm",
-    editorialDescription:
-      "In nature, geometry and organic growth always find a way to coexist. The intricate Chashm-e-Bulbul (eye of the nightingale) diamond weave interweaves two distinct shades of natural yarn to form a luminous, textured backdrop grounded by structured, handwoven madder-red stripes. Across this steady grid, hand-embroidered creepers climb needleful by needleful in two complementary tones of madder-dyed thread.",
-    dimensions: { raw: "72 cm × 200 cm", width: 72, height: 200, unit: "cm" },
-    material: ["100% Pure Natural Pashmina", "100% Botanical Madder Root Dye"],
-    colors: ["Natural Two-Tone Base", "Madder Root Red"],
-    weaveTechnique: "Chashm-e-Bulbul (Nightingale Eye) Diamond Weave with Linear Stripes",
-    embroideryDetails:
-      "Two-tone hand-embroidered climbing creeper leaf and tendril motifs across madder-red stripes.",
-    careInstructions: DEFAULT_CARE,
-    shippingSummary: DEFAULT_SHIPPING,
-    mainImage: {
-      src: "/images/masterworks/stole/page-11/img-03.jpg",
-      alt: "The Climbing Tendril Chashm-e-Bulbul diamond weave stole with madder-red creeper embroidery hanging full length",
-      caption: "Full hanging view showing madder grid & climbing creeper embroidery",
-      viewType: "hanging",
-    },
-    gallery: [
-      {
-        src: "/images/masterworks/stole/page-11/img-04.jpg",
-        alt: "Daylight drape showing climbing madder red vines embroidered across textured Pashmina",
-        caption: "Soft drape showing two-tone madder vine embroidery",
-        viewType: "drape",
-      },
-      {
-        src: "/images/masterworks/stole/page-11/img-02.jpg",
-        alt: "Macro detail of Chashm-e-Bulbul weave and climbing leaf stitches along red stripes",
-        caption: "Macro needlework and Nightingale Eye diamond weave study",
-        viewType: "detail",
-      },
-      {
-        src: "/images/masterworks/stole/page-11/img-01.jpg",
-        alt: "Folded view of The Climbing Tendril stole showing madder-striped border on dark carved tray",
-        caption: "Folded view revealing striped grid and corner motif",
-        viewType: "folded",
-      },
-    ],
-    filters: {
-      naturalShades: true,
-      twoToneWeaves: true,
-      embroideredPieces: true,
-      chusMish: false,
-    },
-    isFeaturedSpotlight: false,
-    editorialStatus: "draft",
-    needsOwnerConfirmation: true,
-    reviewNote:
-      "Masterworks Stole PDF p.11 (72 cm × 200 cm). Add verified INR price before publishing.",
-  },
-  {
     productId: "dr-mw-stole-12",
     slug: "mw-stole-woven-in-quiet-rhythm",
     pdfPage: 12,
@@ -793,6 +679,123 @@ export const MASTERWORKS_SHAWLS: CatalogueShawl[] = [
     needsOwnerConfirmation: true,
     reviewNote:
       "Masterworks Stole PDF p.14 (72 cm × 200 cm). Add verified INR price before publishing.",
+  },
+  {
+    productId: "dr-mw-stole-15",
+    slug: "mw-stole-naturally-striped-appliqued-birds",
+    pdfPage: 13,
+    category: "masterworks",
+    availabilityStatus: "available",
+    title: "Naturally Striped — Appliqué Avian Motifs",
+    subtitle:
+      "Designed by Rajni Sharma · Warm beige & natural grey pinstripes with appliqué bird motifs · 72 cm × 200 cm",
+    editorialDescription:
+      "A contemporary expression of Pashmina embroidery, where craft meets the intimacy of the fibre. Designed by Rajni Sharma, this stole explores an unusual fusion of appliqué and hand embroidery to renew the culture of Pashmina craftsmanship. Woven in a soft natural beige and subtle natural grey pinstripe base, the piece uses dainty handwork and delicate appliqué bird motifs punctuated by handmade small tassels.",
+    dimensions: { raw: "72 cm × 200 cm", width: 72, height: 200, unit: "cm" },
+    material: ["100% Pure Natural Undyed Pashmina (Warm Beige & Natural Grey)"],
+    colors: ["Warm Beige", "Natural Grey", "Madder Rust & Indigo Bird Accents"],
+    weaveTechnique: "Fine Appliqué with Hand Embroidery, Tonal Pinstripes & Handmade Small Tassels",
+    embroideryDetails:
+      "Delicate appliqué avian motifs and dainty hand embroidery set between vertical stripes of warm beige and natural grey with handmade small tassels.",
+    artisanCredits: {
+      designer: "Rajni Sharma",
+      verified: true,
+      note: "Designed by Rajni Sharma exploring fine appliqué and hand embroidery on natural undyed pinstripe Pashmina.",
+    },
+    careInstructions: DEFAULT_CARE,
+    shippingSummary: DEFAULT_SHIPPING,
+    mainImage: {
+      src: "/images/masterworks/stole/page-15/img-01.jpg",
+      alt: "Naturally Striped Pashmina stole with tonal grey pinstripes, appliqué bird motifs, and handmade tassels hanging full length",
+      caption: "Full hanging view showing vertical pinstripes, appliqué birds & small tassels",
+      viewType: "hanging",
+    },
+    gallery: [
+      {
+        src: "/images/masterworks/stole/page-15/img-02.jpg",
+        alt: "Diagonal folded pleats revealing dainty hand-appliquéd bird motifs set along striped Pashmina",
+        caption: "Drape study showing avian appliqué alignment",
+        viewType: "drape",
+      },
+      {
+        src: "/images/masterworks/stole/page-15/img-03.jpg",
+        alt: "Macro close-up of embroidered bird motifs stitched along vertical tonal pinstripe",
+        caption: "Macro detail of appliqué avian stitchwork",
+        viewType: "detail",
+      },
+      {
+        src: "/images/masterworks/stole/page-15/img-04.jpg",
+        alt: "Folded Naturally Striped Pashmina stole on dark tray highlighting tiny knotted tassels",
+        caption: "Folded view with handmade border tassels",
+        viewType: "folded",
+      },
+    ],
+    filters: {
+      naturalShades: true,
+      twoToneWeaves: true,
+      embroideredPieces: true,
+      chusMish: false,
+    },
+    isFeaturedSpotlight: false,
+    editorialStatus: "draft",
+    needsOwnerConfirmation: true,
+    reviewNote:
+      "Masterworks Stole PDF (new p.13, 72 cm × 200 cm). Add verified INR price before publishing.",
+  },
+  {
+    productId: "dr-mw-stole-16",
+    slug: "mw-stole-woven-in-windowpanes-grounded-in-earth",
+    pdfPage: 14,
+    category: "masterworks",
+    availabilityStatus: "available",
+    title: "Woven in Windowpanes. Grounded in Earth.",
+    subtitle:
+      "Natural beige un-dyed Pashmina with deep brown windowpane checks & feathered fringes · 72 cm × 200 cm",
+    editorialDescription:
+      "Before there were patterns, there were paths—lines traced across open fields and mountain passes. The windowpane check is a framework of balance: thin lines of natural deep brown intersect across a quiet beige backdrop, creating a rhythm that feels structured yet completely unforced. Finished with raw, feathered fringes that celebrate the untamed beauty of high-altitude mountain fibre.",
+    dimensions: { raw: "72 cm × 200 cm", width: 72, height: 200, unit: "cm" },
+    material: ["100% Pure Natural Undyed Pashmina"],
+    colors: ["Natural Beige", "Deep Brown Windowpane Checks"],
+    weaveTechnique: "Classic Architectural Windowpane Check with Raw Feathered Fringes",
+    careInstructions: DEFAULT_CARE,
+    shippingSummary: DEFAULT_SHIPPING,
+    mainImage: {
+      src: "/images/masterworks/stole/page-16/img-01.jpg",
+      alt: "Natural beige Pashmina stole with deep brown architectural windowpane checks hanging full length",
+      caption: "Full hanging view showing deep brown windowpane check symmetry",
+      viewType: "hanging",
+    },
+    gallery: [
+      {
+        src: "/images/masterworks/stole/page-16/img-02.jpg",
+        alt: "Model wearing Woven in Windowpanes beige and brown checked Pashmina stole against warm ochre wall",
+        caption: "Styled portrait in natural daylight",
+        viewType: "styled",
+      },
+      {
+        src: "/images/masterworks/stole/page-16/img-03.jpg",
+        alt: "Soft diagonal drape revealing raw feathered fringes and intersecting deep brown lines",
+        caption: "Natural-light drape & feathered fringe study",
+        viewType: "drape",
+      },
+      {
+        src: "/images/masterworks/stole/page-16/img-04.jpg",
+        alt: "Folded architectural windowpane check Pashmina stole on dark carved tray",
+        caption: "Folded square highlighting windowpane grid geometry",
+        viewType: "folded",
+      },
+    ],
+    filters: {
+      naturalShades: true,
+      twoToneWeaves: true,
+      embroideredPieces: false,
+      chusMish: false,
+    },
+    isFeaturedSpotlight: false,
+    editorialStatus: "draft",
+    needsOwnerConfirmation: true,
+    reviewNote:
+      "Masterworks Stole PDF (new p.14, 72 cm × 200 cm). Add verified INR price before publishing.",
   },
 
   // =========================================================================

@@ -43,7 +43,7 @@ describe("CollectorsImportTool", () => {
   });
 
   it("references existing extracted public image files and unique slugs under collectors-pieces", () => {
-    expect(COLLECTORS_SHAWLS).toHaveLength(7);
+    expect(COLLECTORS_SHAWLS).toHaveLength(10);
     const ids = new Set<string>();
     const slugs = new Set<string>();
     for (const item of COLLECTORS_SHAWLS) {

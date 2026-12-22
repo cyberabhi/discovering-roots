@@ -51,8 +51,8 @@ describe("Editorial shawl catalogue and bag", () => {
   it("preserves all Traditional Choices, Masterworks, and Collector's Pieces PDF catalogue entries", () => {
     expect(TRADITIONAL_CATALOGUE_SHAWLS).toHaveLength(8);
     expect(MASTERWORKS_SHAWLS).toHaveLength(24);
-    expect(COLLECTORS_SHAWLS).toHaveLength(7);
-    expect(CATALOGUE_SHAWLS).toHaveLength(39);
+    expect(COLLECTORS_SHAWLS).toHaveLength(10);
+    expect(CATALOGUE_SHAWLS).toHaveLength(42);
     expect(findCatalogueShawlBySlug("the-barati")?.priceInr).toBe(250000);
     expect(findCatalogueShawlBySlug("natural-two-tone-chus-mish-52x110")?.dimensions.raw).toBe(
       '52" × 110"',
@@ -133,27 +133,27 @@ describe("Editorial shawl catalogue and bag", () => {
     await router.load();
     render(<RouterProvider router={router} />);
 
-    expect(await screen.findByText("Showing 39 of 39 unique pieces")).toBeVisible();
+    expect(await screen.findByText("Showing 42 of 42 unique pieces")).toBeVisible();
     expect(screen.queryByText(/1 of 1/i)).not.toBeInTheDocument();
     expect(screen.getByRole("tab", { name: "Traditional Choices (8)" })).toBeVisible();
     expect(screen.getByRole("tab", { name: "Masterworks (24)" })).toBeVisible();
-    expect(screen.getByRole("tab", { name: "Collector's Pieces (7)" })).toBeVisible();
+    expect(screen.getByRole("tab", { name: "Collector's Pieces (10)" })).toBeVisible();
 
     fireEvent.click(screen.getByRole("tab", { name: "Masterworks (24)" }));
-    expect(screen.getByText("Showing 24 of 39 unique pieces")).toBeVisible();
+    expect(screen.getByText("Showing 24 of 42 unique pieces")).toBeVisible();
 
     fireEvent.change(screen.getByLabelText("Filter by size"), {
       target: { value: "72 cm × 200 cm" },
     });
-    expect(screen.getByText("Showing 14 of 39 unique pieces")).toBeVisible();
+    expect(screen.getByText("Showing 14 of 42 unique pieces")).toBeVisible();
 
-    fireEvent.click(screen.getByRole("tab", { name: "Collector's Pieces (7)" }));
-    expect(screen.getByText("Showing 7 of 39 unique pieces")).toBeVisible();
+    fireEvent.click(screen.getByRole("tab", { name: "Collector's Pieces (10)" }));
+    expect(screen.getByText("Showing 10 of 42 unique pieces")).toBeVisible();
 
     fireEvent.click(screen.getByRole("tab", { name: "Traditional Choices (8)" }));
     fireEvent.click(screen.getByRole("button", { name: "Embroidered Pieces" }));
     fireEvent.change(screen.getByLabelText("Filter by size"), { target: { value: '48" × 95"' } });
-    expect(screen.getByText("Showing 1 of 39 unique pieces")).toBeVisible();
+    expect(screen.getByText("Showing 1 of 42 unique pieces")).toBeVisible();
   });
 
   it("omits the Draft review badge on /collection once a shawl is published", async () => {
